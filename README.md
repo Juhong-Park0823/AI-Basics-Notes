@@ -12,7 +12,8 @@
 | `ai-stage3.html` | 3차. 합성곱 신경망 (개요, 1~5장, 용어·기호) |
 | `ai-stage4.html` | 4차. 오토인코더와 U-Net (개요, 1~5장, 용어·기호) |
 | `ai-stage5.html` | 5차. VAE와 GAN (개요, 1~5장, 용어·기호) |
-| `ai-stage6.html` | 준비 중 |
+| (6차) | Transformer와 ViT. 준비 중 |
+| `ai-stage7.html` | 7차. 디퓨전 (개요, 1~7장, 용어·기호) |
 
 모든 페이지 위쪽의 차수 메뉴로 다른 차수와 미적분 노트로 이동할 수 있습니다. 각 페이지는 한 파일 안에 CSS와 JS가 모두 들어 있습니다.
 
@@ -25,11 +26,17 @@
 - 색 뜻(3차): 파랑 = 입력, 보라 = 필터·가중치, 초록 = feature map, 주황 = 현재 위치·풀링, 빨강 = 오류율·문제점.
 - 색 뜻(4차): 파랑 = 입력·복원, 보라 = 인코더·디코더·필터, 초록 = 잠재 표현·작은 입력, 주황 = 현재 위치·풀링, 빨강 = 오차·한계.
 - 색 뜻(5차): 파랑 = 입력·진짜 데이터·복원, 보라 = 인코더·디코더·생성자·학습 중인 분포, 초록 = 잠재 공간·μ와 σ·판별자, 주황 = 무작위로 뽑는 값·확률, 빨강 = 손실·문제점.
+- 색 뜻(7차): 파랑 = 깨끗한 이미지 x₀·데이터, 주황 = 더하는 잡음 ε·무작위 값, 보라 = 신경망·예측값, 초록 = 시간 단계 t·잡음 스케줄·조건, 빨강 = 손실·문제점.
 - 글꼴: 본문 Pretendard, 수식 STIX Two Text.
 
 ## 미분
 
 미분은 다시 설명하지 않고 [미적분학의 본질 노트](https://juhong-park0823.github.io/The-Essence-of-Calculus/calculus.html)의 해당 장으로 연결합니다.
+
+## 7차 원문 영상
+
+- [But how do AI images and videos actually work?](https://www.youtube.com/watch?v=iv-5mZ_9CPY) — Welch Labs (3Blue1Brown 게스트 영상)
+- [Diffusion Models: DDPM | Generative AI Animated](https://www.youtube.com/watch?v=EhndHhIvWWw) — Deepia
 
 ## 5차 원문 영상
 
