@@ -30,6 +30,11 @@
 - 색 뜻(7차): 파랑 = 깨끗한 이미지 x₀·데이터, 주황 = 더하는 잡음 ε·무작위 값, 보라 = 신경망·예측값, 초록 = 시간 단계 t·잡음 스케줄·조건, 빨강 = 손실·문제점.
 - 글꼴: 본문 Pretendard, 수식 STIX Two Text.
 
+## 이미지 출처
+
+- 6·7차의 사진: NASA 우주비행사 사진(퍼블릭 도메인), scikit-image 라이브러리 내장본. 잡음은 노트의 식으로 직접 계산.
+- 7차 5장 실험: scikit-learn 내장 손글씨 숫자(UCI, CC BY 4.0)로 직접 학습한 작은 DDPM의 생성 결과. 코드는 `src/stage7/ddpm_digits.py`.
+
 ## 미분
 
 미분은 다시 설명하지 않고 [미적분학의 본질 노트](https://juhong-park0823.github.io/The-Essence-of-Calculus/calculus.html)의 해당 장으로 연결합니다.

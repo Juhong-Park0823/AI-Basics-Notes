@@ -209,6 +209,12 @@ h3 .ts{font-size:13px;font-weight:400;color:var(--ink2);margin-left:10px;letter-
 h3 .ts a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;white-space:nowrap}
 h3 .ts a:hover{color:var(--blue)}
 .fig img.cap{display:block;width:100%;height:auto;border-radius:6px}
+
+/* ---- 장 끝 요약 ---- */
+.recap{border:1px solid var(--rule);border-radius:8px;padding:14px 18px 8px;margin:40px 0 8px;background:color-mix(in srgb,var(--green) 6%,var(--paper))}
+.recap b.rt{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.recap ul{margin:0;padding-left:20px}
+.recap li{margin:4px 0;line-height:1.7}
 pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;background:color-mix(in srgb,var(--ink) 5%,var(--paper));border-radius:6px;padding:14px 16px;overflow-x:auto;margin:14px 0 20px}
 pre.code code{font-family:inherit}
 </style>
@@ -405,7 +411,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
         return [dx, dy]</code></pre>
   <p>순전파 값을 저장(cache)해 두는 것이 중요합니다. 역전파에서 그 값을 다시 쓰기 때문입니다. 강의는 Caffe 같은 딥러닝 프레임워크의 layers 폴더에 들어 있는 것들이 바로 이런 forward/backward 쌍이라고 소개합니다.</p>
 
-  <div class="recap"><b>1장 키워드</b>: 함수를 계산 그래프로 쪼개고, 순전파로 값을 구한 뒤, 끝에서부터 "상류 그래디언트 × 국소 그래디언트"를 거슬러 곱해 모든 변수의 그래디언트를 구합니다(역전파). 덧셈은 나눠 주고, max는 한쪽으로 보내고, 곱셈은 상대편 값을 곱하며, 갈라진 곳에서는 더합니다. 신경망처럼 아주 큰 함수도 이 방법으로 그래디언트를 구하고, 경사하강법으로 가중치를 바꿉니다.<br>다음 장에서는 신경망의 기본 단위인 <b>뉴런</b>을 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>계산을 노드와 화살표로 그린 것이 계산 그래프이고, 앞으로 값을 계산하는 것이 순전파입니다.</li><li>역전파는 끝에서 시작해 상류 그래디언트에 노드의 국소 그래디언트를 곱하며 입력 쪽으로 갑니다.</li><li>덧셈은 분배기, max는 라우터, 곱셈은 스위처처럼 그래디언트를 나눕니다.</li><li>벡터와 행렬에서도 같은 원리이고, 노드를 묶어 한 번에 미분할 수도 있습니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch2" hidden>
@@ -453,7 +459,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <p>그러면서 <b>이 비유는 아주 느슨하다</b>고 강조합니다. 생물 뉴런은 종류가 아주 많고, 가지돌기 자체가 복잡한 비선형 계산을 하며, 시냅스는 가중치 숫자 하나가 아니라 복잡한 비선형 동역학계이고, 발화율 하나로는 뉴런이 신호를 주고받는 방식을 충분히 설명하지 못합니다.</p>
   <p class="take">인공 뉴런은 생물 뉴런에서 착안했지만, 실제로는 가중합과 활성화 함수로 된 단순한 수학 함수입니다.</p>
 
-  <div class="recap"><b>2장 키워드</b>: 뉴런 = σ(Σ xᵢwᵢ + b). 가중치는 연결의 세기, 바이어스는 더해지는 값이고, 둘 다 훈련으로 조정되는 파라미터입니다. 1차의 직선은 활성화 함수 없는 뉴런 하나와 같은 모양입니다. 생물 뉴런과의 비유는 느슨합니다.<br>다음 장에서는 뉴런을 그냥 많이 쌓으면 왜 안 되는지, 그리고 <b>활성화 함수</b>가 그 문제를 어떻게 푸는지 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>뉴런은 입력에 가중치를 곱해 더하고(가중합), 바이어스를 더한 뒤 활성화 함수를 거쳐 출력을 냅니다.</li><li>가중치와 바이어스가 학습하는 파라미터입니다.</li><li>생물 뉴런에서 착안했지만 실제로는 단순한 수학 함수입니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch3" hidden>
@@ -520,7 +526,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   </figure>
   <p>결과는 분명합니다. 활성화 함수가 없는 모델은 직선, 즉 선형회귀가 되었습니다. 아마 가능한 직선 가운데 가장 나은 직선이겠지만, 손실은 약 22,944에서 더 내려가지 않았고, 뉴런과 층을 아무리 늘려도 <span class="m">x³</span>에 가까워질 수 없습니다. ReLU를 넣은 모델은 <span class="m">x³</span> 곡선과 거의 겹칠 만큼 잘 맞췄습니다. 영상은 ReLU처럼 아주 단순한 활성화 함수 하나가 이만큼 차이를 만든다는 말로 마칩니다.</p>
 
-  <div class="recap"><b>3장 키워드</b>: 활성화 함수 없이 뉴런을 쌓으면 w₅x + b₄ 꼴의 뉴런 하나로 합쳐집니다. 시그모이드, tanh, ReLU 같은 비선형 함수를 넣으면 선형성이 깨져 곡선도 표현할 수 있습니다. x³ 실험에서 활성화 함수 없는 모델은 직선에 머물렀고, ReLU 모델은 곡선을 거의 그대로 맞췄습니다.<br>다음 장에서는 뉴런과 활성화 함수로 <b>첫 신경망</b>을 만듭니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>활성화 함수 없이 뉴런을 쌓으면 몇 층이든 직선 하나와 같습니다.</li><li>활성화 함수(시그모이드, tanh, ReLU 등)가 선형성을 깨서 복잡한 모양을 표현하게 합니다.</li><li>x³ 실험에서 ReLU를 넣은 모델은 곡선을 따라가고, 빼면 직선만 나옵니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch4" hidden>
@@ -603,7 +609,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <aside class="wait"><b>잠깐, 한국어판에서 주의할 곳이 있나요?</b> 세 군데입니다. DL1 10:46쯤 "시그모이드는 0에서 0"이라는 말은 설명란에서 정정한 대로 0.5가 맞습니다. DL1 12:17쯤 자막의 "13,2개"는 13,002개의 음성 인식 오류입니다(784×16 + 16 + 16×16 + 16 + 16×10 + 10). DL4 8:45쯤 화면의 Σ 아래 "모든 레이어의 합"은 원본(sum over layer L)의 뜻으로는 "L층의 모든 뉴런에 대한 합"입니다.</aside>
   <aside class="wait"><b>(한국어판 추가)</b> 원본 영상 끝의 인터뷰 대신 번역자가 직접 설명한 내용입니다. DL1 끝에서는 시그모이드가 요즘은 많이 쓰이지 않고 ReLU 계열을 주로 쓴다고, 시그모이드는 훈련이 느리고 그래디언트가 사라지기도 한다고 설명합니다. DL2 끝에서는 레이블을 무작위로 섞은 데이터로도 신경망이 훈련 데이터를 외울 수 있다는 연구와, 무작위 레이블에서는 손실이 천천히, 제대로 된 데이터에서는 빠르게 떨어진다는 연구를 소개합니다.</aside>
 
-  <div class="recap"><b>4장 키워드</b>: 2층 신경망 f = W₂ max(0, W₁x), 층을 더 쌓으면 딥 신경망. 층은 완전연결층이고, 층 하나는 행렬 곱 한 번으로 계산합니다. "2층" = "은닉층 1개". 이 신경망의 그래디언트는 역전파로, 학습은 경사하강법으로 합니다. 뉴런 사슬에서 ∂C₀/∂w = a<sup>(L−1)</sup> · σ′(z) · 2(a − y)는 국소 그래디언트 세 개의 곱입니다.<br>2차는 여기까지입니다. 총 복습 영상 DL1~4에서 손글씨 숫자 신경망으로 전체 과정을 다시 확인할 수 있습니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>신경망은 "가중합 + 바이어스 → 활성화 함수" 층을 쌓은 함수입니다.</li><li>2층 신경망의 첫 층은 여러 템플릿을, 둘째 층은 그 점수의 가중합을 배운다고 볼 수 있습니다.</li><li>역전파로 모든 가중치와 바이어스의 그래디언트를 구하고 경사하강법으로 학습합니다.</li></ul></div>
 </section>
 
 <section class="page" id="glossary" hidden>

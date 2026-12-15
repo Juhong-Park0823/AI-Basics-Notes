@@ -209,6 +209,12 @@ h3 .ts{font-size:13px;font-weight:400;color:var(--ink2);margin-left:10px;letter-
 h3 .ts a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;white-space:nowrap}
 h3 .ts a:hover{color:var(--blue)}
 .fig img.cap{display:block;width:100%;height:auto;border-radius:6px}
+
+/* ---- 장 끝 요약 ---- */
+.recap{border:1px solid var(--rule);border-radius:8px;padding:14px 18px 8px;margin:40px 0 8px;background:color-mix(in srgb,var(--green) 6%,var(--paper))}
+.recap b.rt{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.recap ul{margin:0;padding-left:20px}
+.recap li{margin:4px 0;line-height:1.7}
 pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;background:color-mix(in srgb,var(--ink) 5%,var(--paper));border-radius:6px;padding:14px 16px;overflow-x:auto;margin:14px 0 20px}
 pre.code code{font-family:inherit}
 </style>
@@ -363,7 +369,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
     <tr><td>완전연결층(행렬 곱), 활성화 함수(ReLU), 손실</td><td>합성곱 층(2장), 풀링 층(3장)</td></tr>
   </table></div>
 
-  <div class="recap"><b>1장 키워드</b>: MLP는 이미지를 한 줄로 펴서 받습니다. 6 × 6이면 은닉 노드당 가중치 36개, 100 × 100이면 10,000개입니다. 한 칸만 밀려도 입력의 절반이 바뀌고, 이웃 픽셀의 관계와 2차원 구조를 버립니다. CNN은 입력 수를 줄이고, 작은 이동을 견디고, 이웃 픽셀의 상관을 이용합니다.<br>다음 장에서는 이 문제를 푸는 <b>합성곱</b>을 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>MLP는 이미지를 한 줄로 펴서 다루므로 가중치가 너무 많아집니다.</li><li>한 칸만 밀려도 입력이 크게 달라지고, 이웃 픽셀과 2차원 구조를 쓰지 못합니다.</li><li>예전에는 사람이 특징을 설계했고, CNN은 그 특징을 데이터에서 배웁니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch2" hidden>
@@ -532,7 +538,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <aside class="wait"><b>잠깐, 완전연결층이라면 얼마나 될까요?</b> (보충 계산) 같은 입력(3,072개 숫자)에서 같은 크기의 출력(10 × 32 × 32 = 10,240개 숫자)을 완전연결층으로 만들면 가중치가 3,072 × 10,240 ≈ 3,146만 개입니다. 합성곱은 작은 필터를 모든 자리에서 같이 쓰기 때문에 760개로 충분합니다. 1장의 첫 번째 문제(가중치가 너무 많음)를 이렇게 풉니다.</aside>
   <p>강의는 PyTorch의 합성곱 층에 지금까지 본 하이퍼파라미터가 모두 있고, groups와 dilation 같은 설정도 있다고 소개합니다. 또 2차원뿐 아니라 1차원 신호에 1차원 필터를 미는 1D 합성곱, 3차원 신호에 3차원 필터를 미는 3D 합성곱도 있다고 덧붙입니다.</p>
 
-  <div class="recap"><b>2장 키워드</b>: 합성곱은 작은 필터(템플릿)를 이미지 위로 밀며 자리마다 내적 + 바이어스를 구해 feature map을 만듭니다. 필터의 채널 수는 입력과 같고, 필터 수가 출력의 채널 수가 됩니다. 필터 값은 역전파로 학습되는 파라미터, 필터 크기와 개수는 하이퍼파라미터입니다. 출력 크기는 (W − K + 2P)/S + 1이고, 층 사이에는 활성화 함수가 필요하며, 층을 쌓을수록 수용 영역이 넓어집니다.<br>다음 장에서는 feature map을 줄이는 <b>풀링</b>과, 이것들을 모은 CNN 전체를 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>합성곱은 작은 필터를 이미지 위로 밀며 자리마다 내적 + 바이어스를 구합니다.</li><li>결과인 feature map은 필터 모양이 이미지의 어디에 있는지 보여 주는 지도입니다.</li><li>필터 여러 개 → 지도 여러 장, 컬러 이미지면 필터도 채널 3개입니다.</li><li>출력 크기는 입력·필터·패딩·스트라이드로 정해지고, 층을 쌓을수록 수용 영역이 넓어집니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch3" hidden>
@@ -634,7 +640,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   </table></div>
   <p>입력을 한 칸 옮기면 결과도 똑같이 한 칸 옮겨질 뿐, 값은 그대로입니다. 강의는 이 성질에 "특징은 이미지의 <b>내용</b>에만 달려 있어야 하고, <b>어디에</b> 있었는지에는 달려 있지 않아야 한다"는 직관이 들어 있다고 설명합니다. 강의자는 강의실 왼쪽을 봐도 사람과 벤치, 오른쪽을 봐도 사람과 벤치이고, 둘을 똑같은 방식으로 처리하고 싶다고 예를 듭니다. 1장의 특징 설계처럼 사람이 짜는 대신, 연산 자체의 설계로 이 직관을 넣은 것입니다. 실제 신경망 안에서 이미지를 옮기는 일은 하지 않고, 수학적으로 이런 성질이 있다는 이야기입니다.</p>
 
-  <div class="recap"><b>3장 키워드</b>: feature map → ReLU → max pooling(2 × 2 구역마다 최댓값) → 펴서 완전연결 신경망. 풀링은 채널마다 가로세로만 줄이는 값싼 단계입니다. StatQuest 예에서 O는 (1, 0, 0, 1), X는 (0, 1, 1, 0)으로 풀링되어 정확히 분류되고, 한 칸 민 X도 X로 분류됩니다. 합성곱과 풀링은 옮긴 뒤 계산하나 계산한 뒤 옮기나 같은 평행이동 등변성을 가집니다.<br>다음 장에서는 CNN에 들어가는 <b>다른 층</b>들을 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>합성곱 뒤에 ReLU로 음수를 지우고, max pooling으로 크기를 줄이며 큰 값만 남깁니다.</li><li>CNN은 합성곱 → 활성화 → 풀링을 쌓아 특징을 뽑고, 끝의 완전연결층으로 분류합니다.</li><li>풀링 덕분에 위치가 조금 바뀌어도 같은 결과가 나오기 쉽습니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch4" hidden>
@@ -729,7 +735,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <aside class="wait"><b>잠깐, 자막에는 "SELU"라고 나오는데요?</b> 강의 자막(20:40쯤)은 x · σ(x)를 "SELU"라고 받아 적었지만, 화면의 슬라이드(Activation Function Zoo)에는 SiLU라고 적혀 있습니다. 이 노트는 화면을 따랐습니다. 슬라이드에는 Leaky ReLU, ELU도 함께 나옵니다.</aside>
   <p>활성화 함수는 보통 선형 연산 바로 뒤에 둡니다. 완전연결층(feedforward 층, linear 층이라고도 부름) 뒤, 그리고 합성곱 층 뒤입니다.</p>
 
-  <div class="recap"><b>4장 키워드</b>: 정규화 층은 평균 0, 표준편차 1로 맞춘 뒤 학습되는 scale과 shift를 적용합니다. LayerNorm은 샘플 하나로, BatchNorm은 채널 하나를 배치 전체로 통계를 구합니다. 드롭아웃은 훈련 때만 출력 일부를 무작위로 0으로 만들어 특정 특징에 기대지 않게 합니다. 시그모이드는 기울기가 최대 0.25라 깊이 쌓으면 그래디언트가 사라지고, ReLU는 양수에서 기울기 1, GELU와 SiLU는 0 근처를 매끄럽게 만든 함수입니다.<br>다음 장에서는 이 층들로 만든 <b>역사적 모델</b>들을 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>정규화 층은 값을 평균 0, 표준편차 1로 맞춘 뒤 학습되는 scale·shift로 다시 조정합니다(LayerNorm, BatchNorm 등은 묶는 범위만 다름).</li><li>드롭아웃은 훈련 때만 출력 일부를 무작위로 0으로 만들어 특정 특징에만 기대지 않게 합니다.</li><li>시그모이드는 기울기가 작아 깊게 쌓으면 그래디언트가 사라지므로 ReLU, GELU, SiLU를 씁니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch5" hidden>
@@ -853,7 +859,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <p>2020년 무렵부터는 <b>transformer</b>가 많은 자리를 대신했습니다. 2017년 글을 다루려고 나온 구조인데, 2021년 거의 같은 구조를 이미지에 적용한 논문이 나온 뒤 CNN을 transformer로 바꾸면 성능이 더 좋아지는 경우가 많았다고 합니다(강의 8강에서 다룸). 그래도 강의는 CNN을 배우는 이유로 네 가지를 듭니다. 역사적으로 중요하고, 지금도 많이 쓰이고, 이미지에서 무엇이 중요한지 직관을 길러 주고, 합성곱과 transformer를 섞은 시스템도 많다는 것입니다.</p>
   <aside class="wait"><b>참고: 훈련 방법</b> CS231n 6강 42:00 이후는 CNN을 훈련하는 방법입니다. 커리큘럼은 참고로만 보라고 했습니다. <a href="https://www.youtube.com/watch?v=aVJy4O5TOk8&t=2520" target="_blank" rel="noopener">가중치 초기화(Kaiming 초기화)</a>, <a href="https://www.youtube.com/watch?v=aVJy4O5TOk8&t=3035" target="_blank" rel="noopener">데이터 증강</a>, <a href="https://www.youtube.com/watch?v=aVJy4O5TOk8&t=3645" target="_blank" rel="noopener">전이학습</a>, 하이퍼파라미터 고르기를 다룹니다.</aside>
 
-  <div class="recap"><b>5장 키워드</b>: LeNet(1998)은 지금과 거의 같은 CNN 구조였지만 계산이 비쌌고, AlexNet(2012)은 GPU와 ImageNet으로 딥러닝 붐을 열었습니다. VGG(2014)는 3 × 3 세 층이 7 × 7 한 층과 보는 범위는 같고 파라미터는 적고(27C² 대 49C²) 비선형은 많다는 점을 이용해 깊게 쌓았습니다. ResNet(2015)은 깊은 plain CNN이 훈련 오류마저 큰 최적화 문제를 F(x) + x로 풀어 152층까지 훈련했고, 오류율이 사람(5.1%)보다 낮은 3.6%가 되었습니다.<br>3차는 여기까지입니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>ImageNet 대회에서 AlexNet(2012)이 CNN의 시대를 열었습니다.</li><li>VGG는 작은 3 × 3 합성곱을 깊게 쌓는 것이 낫다는 것을 보였습니다.</li><li>너무 깊으면 최적화가 어려워지는데, ResNet은 F(x) + x(건너뛰기 연결)로 이를 풀었습니다.</li></ul></div>
 </section>
 
 <section class="page" id="glossary" hidden>

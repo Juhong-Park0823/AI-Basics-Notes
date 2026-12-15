@@ -209,6 +209,12 @@ h3 .ts{font-size:13px;font-weight:400;color:var(--ink2);margin-left:10px;letter-
 h3 .ts a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;white-space:nowrap}
 h3 .ts a:hover{color:var(--blue)}
 .fig img.cap{display:block;width:100%;height:auto;border-radius:6px}
+
+/* ---- 장 끝 요약 ---- */
+.recap{border:1px solid var(--rule);border-radius:8px;padding:14px 18px 8px;margin:40px 0 8px;background:color-mix(in srgb,var(--green) 6%,var(--paper))}
+.recap b.rt{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.recap ul{margin:0;padding-left:20px}
+.recap li{margin:4px 0;line-height:1.7}
 </style>
 </head>
 <body>
@@ -349,7 +355,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
 
   <aside class="wait"><b>잠깐, 맞춘 직선이 정말 쓸 만한지는 어떻게 아나요?</b> 영상은 끝부분(2:41~)에서 짧게 소개합니다. 데이터의 1/3을 테스트용으로 떼어 두고 나머지 2/3로 직선을 맞춘 뒤, 테스트용 데이터로 처음 보는 데이터에서도 잘 맞는지 확인합니다. 평가 지표로는 R², 추정의 표준 오차, 예측 구간, 통계적 유의성을 꼽지만, 영상은 이름만 들고 다음 영상으로 넘깁니다. 1차 노트에서도 다루지 않습니다.</aside>
 
-  <div class="recap"><b>1장 키워드</b>: 선형회귀는 데이터에 직선 <span class="m">y = mx + b</span>를 맞춰 예측하는 일이고, 구하는 값은 기울기 <span class="m">m</span>(β₁)과 절편 <span class="m">b</span>(β₀, bias)입니다. 입력이 여러 개면 직선이 초평면이 됩니다.<br>다음 장에서는 직선이 데이터와 얼마나 어긋나는지를 숫자 하나로 재는 <b>손실함수</b>를 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>선형회귀는 데이터에 가장 잘 맞는 직선을 찾고, 그 직선으로 새 입력의 출력을 예측합니다.</li><li>직선은 y = mx + b로 쓰고, 구하는 것은 기울기 m(β₁)과 절편 b(β₀)입니다.</li><li>입력이 여러 개면 직선 대신 평면, 초평면이 됩니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch2" hidden>
@@ -423,7 +429,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <p>cantus 영상의 마지막 화면은 U자 모양의 오차 그래프를 산처럼 내려가 오차가 가장 작은 곳에 도착하는 모습입니다. 영상은 이것이 정사각형 넓이의 평균을 최소로 만드는 것과 같다고 말합니다. 이 곡선의 바닥을 찾아가는 방법이 3장의 경사하강법입니다.</p>
   <p class="take">합이든 평균이든, ½을 곱하든, 손실이 가장 작아지는 기울기와 절편은 같습니다.</p>
 
-  <div class="recap"><b>2장 키워드</b>: 잔차는 <span class="m">y − ŷ</span>, 이를 제곱해 더한 SSR(SSE)이나 평균 낸 MSE가 손실함수입니다. ½이나 평균은 최소가 되는 위치를 바꾸지 않습니다. 절편 0 직선의 SSR은 3.16, 절편 0.95 직선은 0.44입니다.<br>다음 장에서는 SSR 곡선의 바닥을 한 걸음씩 찾아가는 <b>경사하강법</b>을 봅니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>잔차는 실제 값과 직선의 예측 값의 차이입니다.</li><li>잔차를 제곱하면 부호와 상관없이 0 이상이 되고, 큰 잔차가 더 크게 반영됩니다.</li><li>제곱한 잔차를 더하거나(SSR) 평균 내면(MSE) 직선 하나의 어긋남이 숫자 하나가 됩니다.</li><li>합이든 평균이든 ½을 곱하든, 손실을 가장 작게 만드는 기울기와 절편은 같습니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch3" hidden>
@@ -533,7 +539,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
     <li>새 절편을 미분에 넣고 Step Size가 0에 가까워질 때까지 되풀이합니다.</li>
   </ol>
 
-  <div class="recap"><b>3장 키워드</b>: SSR을 절편의 식으로 쓰고 미분하면 어떤 절편에서든 곡선의 기울기를 압니다. Step Size = 기울기 × 학습률, 새 절편 = 이전 절편 − Step Size를 되풀이하면 0 → 0.57 → 0.8 → … → 0.95로 바닥에 닿습니다. Step Size가 0.001보다 작아지거나 걸음 수가 상한에 닿으면 멈춥니다.<br>다음 장에서는 절편과 기울기를 <b>함께</b> 구합니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>절편을 아무 값에서 시작해, SSR 곡선의 기울기(미분)를 구합니다.</li><li>Step Size = 기울기 × 학습률, 새 절편 = 이전 절편 − Step Size.</li><li>기울기가 0에 가까워지면 걸음이 저절로 작아지고, Step Size가 아주 작거나 정한 횟수에 이르면 멈춥니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch4" hidden>
@@ -626,7 +632,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <p class="ask">데이터가 아주 많으면 어떤 문제가 생기나요?</p>
   <p>예시는 점이 3개뿐이라 계산이 금방 끝났습니다. 데이터가 수백만 개면 매 걸음마다 모든 점으로 미분을 계산하는 데 오래 걸립니다. 그래서 매 걸음마다 데이터 일부를 무작위로 골라 쓰는 <b>확률적 경사하강법(Stochastic Gradient Descent, SGD)</b>이 있습니다. 손실함수의 미분을 계산하는 시간이 줄어듭니다. 영상은 이름과 아이디어만 소개하고 마칩니다.</p>
 
-  <div class="recap"><b>4장 키워드</b>: 절편과 기울기를 함께 구하면 SSR은 3D 곡면이 되고, 각 파라미터로 미분한 값들의 묶음이 그래디언트입니다. 절편 0·기울기 1, 학습률 0.01에서 출발해 절편 0.95, 기울기 0.64에 닿습니다. 학습률이 너무 크면 실패할 수 있고, 데이터가 많으면 SGD로 일부만 써서 계산을 줄입니다.<br>1차는 여기까지입니다.</div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>절편과 기울기를 함께 찾으면 손실함수는 3차원 곡면이 됩니다.</li><li>각 숫자로 편미분한 값들의 묶음이 그래디언트이고, Step Size도 숫자마다 하나씩입니다.</li><li>나머지 절차는 3장과 같고, 데이터 일부만 써서 계산을 줄이는 것이 SGD입니다.</li></ul></div>
 </section>
 
 <section class="page" id="glossary" hidden>

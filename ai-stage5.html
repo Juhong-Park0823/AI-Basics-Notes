@@ -209,6 +209,12 @@ h3 .ts{font-size:13px;font-weight:400;color:var(--ink2);margin-left:10px;letter-
 h3 .ts a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;white-space:nowrap}
 h3 .ts a:hover{color:var(--blue)}
 .fig img.cap{display:block;width:100%;height:auto;border-radius:6px}
+
+/* ---- 장 끝 요약 ---- */
+.recap{border:1px solid var(--rule);border-radius:8px;padding:14px 18px 8px;margin:40px 0 8px;background:color-mix(in srgb,var(--green) 6%,var(--paper))}
+.recap b.rt{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.recap ul{margin:0;padding-left:20px}
+.recap li{margin:4px 0;line-height:1.7}
 pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;background:color-mix(in srgb,var(--ink) 5%,var(--paper));border-radius:6px;padding:14px 16px;overflow-x:auto;margin:14px 0 20px}
 pre.code code{font-family:inherit}
 </style>
@@ -324,6 +330,8 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   </figure>
   <p>MIT 강의는 다른 각도에서 봅니다. 오토인코더는 <b>결정론적</b>입니다. 학습이 끝나면 같은 입력은 언제나 똑같이 복원됩니다. 변화의 여지, 즉 확률분포라는 개념이 없어서 샘플 생성에 쓸모가 없습니다.</p>
   <p class="take">생성 모델은 데이터의 확률분포를 배워 새 샘플을 뽑습니다. 오토인코더는 결정론적이고 잠재 공간이 불규칙해서, 잠재 공간에서 점을 뽑아도 의미 있는 새 데이터가 잘 나오지 않습니다.</p>
+
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>생성 모델은 데이터의 확률분포를 배워 새 샘플을 뽑습니다.</li><li>오토인코더는 결정론적이고 잠재 공간이 불규칙합니다.</li><li>그래서 잠재 공간에서 점을 뽑아도 의미 있는 새 데이터가 잘 나오지 않습니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch2" hidden>
@@ -418,6 +426,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
     <tr><td>생성할 때 뽑을 장소 정하기</td><td>기준 분포 + KL</td><td class="m">p(z) = N(0, 1)</td></tr>
   </table></div>
 
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>VAE의 인코더는 점 하나 대신 분포를 정하는 μ(평균)와 σ(표준편차)를 냅니다.</li><li>디코더에는 그 분포에서 뽑은 z가 들어갑니다.</li><li>인코더는 q(z | x), 디코더는 p(x | z)이고, 생성할 때는 p(z) = N(0, 1)에서 z를 뽑습니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch3" hidden>
@@ -497,6 +506,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   </figure>
   <p>아무 분포나 사전분포로 쓴다고 이 성질이 보장되지는 않습니다. 분산이 너무 작으면 분포가 뾰족해서 조금만 벗어나도 의미 있게 복원되지 않습니다. 평균들이 0 근처에 모여 있지 않으면 잠재 변수들이 서로 멀리 떨어져 불연속인 곳이 생깁니다. 정규 사전분포는 <b>평균을 가운데로 모으고 분산을 정규화</b>해서 연속성과 완전성을 돕는다는 것이 강의의 설명입니다. 그렇다고 모든 잠재 변수가 N(0, 1)이 되지는 않습니다. 복원 항이 함께 있어서 두 항의 균형으로 정해집니다.</p>
 
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>손실 = 복원 손실 + KL이고, 영상의 학습 목표 ELBO에 −를 붙인 것입니다.</li><li>KL은 각 입력의 분포를 N(0, 1) 쪽으로 당겨 잠재 공간을 연속적이고 빈틈없게 만듭니다.</li><li>복원과 KL은 서로 당기므로 β로 균형을 맞춥니다(β-VAE).</li></ul></div>
 </section>
 
 <section class="page ch" id="ch4" hidden>
@@ -580,6 +590,8 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
 
   <p class="note">여기까지가 4장의 핵심입니다. 아래는 ELBO 식이 어디서 나오는지에 대한 영상 부록입니다.</p>
   <aside class="wait"><b>더 보기: ELBO는 어디서 나오나요?</b><span class="ts">Deepia <a href="https://www.youtube.com/watch?v=qJeaCHQ1k2w&t=1126" target="_blank" rel="noopener">18:46~20:09</a></span> 영상의 부록 내용입니다. ① 데이터 분포의 로그 밀도 log p(x)를 주변화로 씁니다. ② 근사 사후분포 q(z | x)를 끼워 넣어 q에 대한 기댓값으로 바꿉니다. ③ log가 오목한 함수이므로 Jensen 부등식으로 log와 기댓값의 순서를 바꾸면 부등식이 생기고, 오른쪽이 <b>ELBO(evidence lower bound)</b>, 왼쪽이 evidence입니다. evidence를 키우는 대신 더 쉬운 ELBO를 키웁니다. ④ 베이즈 공식으로 결합확률을 바꾸면 ELBO가 "사후분포에 대한 가능도의 기댓값"과 "−KL(q ‖ p(z))"로 나뉘어 3장의 식이 됩니다.</aside>
+
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>z = μ + σ·ε(재매개변수화)로 무작위성을 ε로 빼내면 역전파로 학습할 수 있습니다.</li><li>학습한 VAE는 N(0, 1)에서 뽑아 새 이미지를 만들고, 두 이미지 사이를 매끄럽게 섞습니다.</li><li>결과가 흐린 것이 약점이고, CVAE·β-VAE·VQ-VAE 같은 변형이 있습니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch5" hidden>
@@ -669,6 +681,7 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <p class="ask">노이즈가 아니라 다른 데이터에서 시작할 수도 있나요?</p>
   <p>네. 기본 GAN은 가우시안 노이즈를 목표 데이터 분포로 바꾸지만, 한 데이터 분포를 다른 데이터 분포로 바꾸는 변형도 있습니다. 대표적인 것이 <b>CycleGAN</b>입니다. 생성자 두 개와 판별자 두 개로, 짝지어진 예시 없이 한 도메인의 이미지를 다른 도메인의 이미지로 바꿉니다(짝 없는 이미지 변환). 두 도메인은 순환 손실(cyclic loss)로 이어집니다. 강의는 이미지뿐 아니라 음성에도 쓸 수 있다며, 예전에 CycleGAN으로 강사의 목소리를 오바마 스타일의 목소리로 바꾼 예를 들려줍니다.</p>
 
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>GAN은 노이즈를 가짜 데이터로 바꾸는 생성자 G와 진짜·가짜를 가리는 판별자 D를 경쟁시킵니다.</li><li>D는 맞힐 확률을 키우고 G는 속이려 해서, 둘이 같은 식을 반대 방향으로 밉니다.</li><li>결과는 선명하지만 학습이 불안정할 수 있고, CycleGAN 같은 변형이 있습니다.</li></ul></div>
 </section>
 
 <section class="page" id="glossary" hidden>
