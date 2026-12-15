@@ -306,41 +306,139 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
 <section class="page ch" id="ch0" hidden>
   <p class="chno">0장</p>
   <h2>핵심만 보기</h2>
-  <p class="src">수식 없이 디퓨전의 구조와 대화에 꼭 필요한 개념만 모은 장입니다. 자세한 설명과 원문 시간은 1~7장에 있습니다. ComfyUI와의 연결, scheduler·seed·denoise, ancestral 샘플러, DiT는 영상에 없는 실무 보충입니다.</p>
-  <div class="card"><div><span>질문</span>디퓨전을 한 페이지로 이해하려면 무엇을 알아야 할까요?</div><div><span>키워드</span>정방향 · 역방향 · 잡음 예측 · 디노이저 · 타임스텝 · steps · 샘플러 · CFG · 잠재 공간</div><div><span>연결</span>어려우면 이 장만 먼저 보고, 궁금한 부분만 1~7장에서 찾아보세요.</div></div>
+  <p class="src">1~7장의 내용을 수식 없이 장 순서대로 다시 정리한 장입니다. 각 장의 재생 그림 일부를 여기서도 그대로 돌려 볼 수 있습니다. 원문 시간과 식은 1~7장에 있습니다. ComfyUI와의 연결, scheduler·seed·denoise, ancestral 샘플러, DiT, 용어 예문은 영상에 없는 실무 보충입니다.</p>
+  <div class="card"><div><span>질문</span>디퓨전을 수식 없이 이해하려면 무엇을 알아야 할까요?</div><div><span>키워드</span>정방향 · 역방향 · 잡음 예측 · 디노이저 · 타임스텝 · steps · 샘플러 · CFG · 잠재 공간</div><div><span>연결</span>이 장으로 전체 흐름을 잡은 뒤, 궁금한 부분만 1~7장에서 찾아보세요.</div></div>
 
   <h3>한 문장으로</h3>
   <p class="ask">디퓨전은 결국 무엇인가요?</p>
   <div class="eq" style="white-space:normal;font-family:inherit;font-size:18px;line-height:1.6">사진에 잡음을 섞어 가며 모델에게 <b>"섞인 잡음을 맞혀라"</b>를 가르치면,<br>순수한 잡음에서 <b>잡음을 조금씩 빼서</b> 새 사진을 만들 수 있다.</div>
   <figure class="fig mini" id="c-two">
     <svg viewBox="0 0 640 256" role="img" aria-label="위 줄: 사진에 잡음이 점점 섞여 순수한 잡음이 됨(학습). 아래 줄: 순수한 잡음에서 점점 사진이 됨(생성)"></svg>
-    <figcaption>두 방향 (실제 사진에 노트의 식으로 잡음을 섞은 그림, 보충). 아래 줄은 방향만 보여 주려고 위 줄을 거꾸로 놓은 것이고, 실제 생성 결과는 아래 "생성은 이렇게"에 있습니다.</figcaption>
+    <figcaption>두 방향 (실제 사진에 노트의 식으로 잡음을 섞은 그림, 보충). 아래 줄은 방향만 보여 주려고 위 줄을 거꾸로 놓은 것입니다.</figcaption>
   </figure>
 
-  <h3>학습은 이렇게</h3>
-  <p class="ask">모델은 무엇을 연습하나요?</p>
+  <h3>1장 쉽게: 잡음에서 영상까지</h3>
+  <p class="ask">실제 모델은 어떻게 영상을 만들고, 이 방법은 어디서 나왔나요?</p>
+  <p>Welch Labs 영상은 공개 동영상 모델 WAN 2.1로 시작합니다. 생성은 놀랍게도 <b>난수 생성기</b>, 즉 무작위 픽셀로 된 잡음 영상에서 시작합니다. 이 잡음 영상을 신경망(Transformer)에 넣으면 아주 조금 구조가 보이는 영상이 나오고, 이것을 더해 다시 넣기를 반복합니다. 5번, 10번, … <b>50번</b> 반복하면 사실적인 영상이 됩니다.</p>
+  <p>학습은 반대 방향으로 합니다. 진짜 이미지에 잡음을 조금씩 더해 완전히 망가뜨리는 과정(<b>정방향</b>)을 정해 두고, 신경망이 그것을 거꾸로 되돌리도록(<b>역방향</b>) 배웁니다. 정방향은 정해진 규칙이라 학습할 필요가 없고, 신경망이 배우는 것은 역방향뿐입니다.</p>
+  <p>이 방식을 유명하게 만든 것은 2020년 UC Berkeley의 <b>DDPM</b> 논문입니다(아이디어 자체는 2015년 논문에서 처음 나옴). 영상은 DDPM의 두 가지 "놀라운 점"을 짚는데, 이 둘이 4장과 5장의 주제입니다. ① 한 단계씩 되돌리는 게 아니라 <b>섞인 잡음 전체</b>를 맞히게 학습한다. ② 생성할 때도 <b>매 단계 잡음을 다시 넣는다</b>.</p>
+  <p class="try"><b>재생해 보기:</b> 실제 사진에 잡음을 더해 가며 t를 0에서 1000까지 올립니다. 생성은 이 과정을 거꾸로 걷는 것입니다 (1장과 같은 그림).</p>
+  <figure class="fig" id="zf-noise">
+    <svg viewBox="0 0 640 236" role="img" aria-label="우주비행사 사진에 단계 t가 커질수록 잡음이 섞여, t가 1000에 가까워지면 순수한 잡음이 됨"></svg>
+    <div class="ctrl">
+      <label for="znt">단계 t</label><input type="range" id="znt" min="0" max="1000" step="1" value="0"><output id="znt-o"></output>
+    </div>
+    <div class="read" id="znoise-read"></div>
+  </figure>
+
+  <h3>2장 쉽게: 사진은 점, 잡음은 걸음</h3>
+  <p class="ask">잡음을 더하는 것을 그림으로 보면 어떤가요?</p>
+  <p>사진은 픽셀 값들로 된 숫자 묶음이므로, 숫자 하나하나를 좌표로 보면 <b>아주 높은 차원 공간의 점 하나</b>입니다. 픽셀이 2개뿐이라면 평면 위의 점입니다. 진짜 사진들은 이 공간에서 특정한 모양(여기서는 나선)으로 모여 있습니다.</p>
+  <p>잡음을 한 번 더하면 픽셀 값이 무작위로 조금 바뀌니, 점이 <b>무작위 방향으로 한 걸음</b> 움직입니다. 계속 더하면 점은 술 취한 사람처럼 이리저리 걸어 나선에서 멀어집니다(랜덤 워크, 물리의 브라운 운동). 생성은 이 걸음을 <b>거꾸로</b> 걸어 나선으로 돌아오는 것입니다.</p>
+  <p class="try"><b>재생해 보기:</b> 나선 위의 점(깨끗한 2픽셀 사진)에 잡음을 100번 더하며 점이 걸어가는 모습을 봅니다 (2장과 같은 그림).</p>
+  <figure class="fig" id="zf-walk">
+    <svg viewBox="0 0 640 260" role="img" aria-label="2차원 평면의 나선 위 한 점이 잡음을 더할 때마다 무작위 방향으로 걸어가고, 오른쪽에 두 픽셀의 밝기가 표시됨"></svg>
+    <div class="ctrl">
+      <label for="zwk">걸음 수</label><input type="range" id="zwk" min="0" max="100" step="1" value="0"><output id="zwk-o"></output>
+    </div>
+    <div class="read" id="zwalk-read"></div>
+  </figure>
+
+  <p>Julia Turc 영상은 같은 공간에 높이를 줍니다. 진짜 사진이 있는 곳은 <b>언덕</b>(확률 높음), 잡음은 <b>골짜기</b>입니다. 모델은 지형 전체의 지도가 아니라, 어디에 있든 "이쪽이 오르막"이라고 알려 주는 <b>나침반</b>입니다. 그런데 진짜 사진 근처를 빼면 지형이 대부분 평평해서 멀리서는 방향을 알 수 없습니다. 그래서 잡음으로 언덕을 넓게 퍼뜨려 멀리서도 방향을 알게 하고, 가까워질수록 다시 날카롭게 합니다. 이렇게 시간에 따라 바뀌는 지형이 디퓨전의 핵심 그림입니다.</p>
+  <p class="try"><b>재생해 보기:</b> t를 올리면 잡음 때문에 언덕이 퍼지면서 멀리 있는 공에게도 오르막 방향이 생깁니다 (2장과 같은 그림).</p>
+  <figure class="fig" id="zf-land">
+    <svg viewBox="0 0 640 250" role="img" aria-label="1차원 확률 지형. 시간 t가 0이면 훈련 이미지 근처에만 뾰족한 언덕이 있어 멀리 있는 공 근처가 평평하고, t가 커지면 언덕이 퍼져 공에게도 오르막이 생김"></svg>
+    <div class="ctrl">
+      <label for="zlt">시간 t</label><input type="range" id="zlt" min="0" max="1" step="any" value="0"><output id="zlt-o"></output>
+    </div>
+    <div class="read" id="zland-read"></div>
+  </figure>
+
+  <h3>3장 쉽게: 잡음을 섞는 규칙</h3>
+  <p class="ask">잡음은 정확히 어떻게 섞나요?</p>
+  <p>규칙은 "<b>원본을 조금 줄이고, 그만큼 잡음을 섞는다</b>"입니다. 단계 t가 커질수록 원본 비율은 줄고 잡음 비율은 늘어, 마지막엔 원본이 사실상 0이 됩니다. 좋은 점은 1000번을 하나하나 더할 필요 없이 <b>어느 단계든 한 번에</b> 만들 수 있다는 것입니다. DDPM 설정으로 계산하면 이렇습니다.</p>
+  <div class="tbl"><table>
+    <tr><th>단계 t</th><th>0</th><th>100</th><th>250</th><th>500</th><th>750</th><th>1000</th></tr>
+    <tr><td>원본 비율</td><td>1.00</td><td>0.95</td><td>0.72</td><td>0.28</td><td>0.06</td><td>0.01</td></tr>
+    <tr><td>잡음 비율</td><td>0.00</td><td>0.32</td><td>0.69</td><td>0.96</td><td>1.00</td><td>1.00</td></tr>
+  </table></div>
+  <p>왜 원본을 "줄이는" 걸까요? 원본은 그대로 두고 잡음만 계속 더하는 방법(<b>그냥 더하기</b>)도 있습니다. 하지만 그러면 잡음이 끝없이 커지기만 하고, 원본은 그 밑에 고스란히 남아 있습니다. 생성은 늘 같은 출발점(평균 0, 크기 1인 표준 잡음)에서 시작해야 하는데, 이 방식으로는 사진마다 다른 곳에 도착합니다. 원본을 조금씩 줄이면(<b>분산 보존</b>) 어떤 사진에서 출발하든 같은 표준 잡음으로 도착합니다.</p>
+  <p class="try"><b>재생해 보기:</b> 잡음 사진 여러 장을 평균 내 봅니다. 그냥 더하기는 원본이 남아 있어 사람이 다시 보이고, 분산 보존은 원본이 사라져 회색만 남습니다 (3장과 같은 그림).</p>
+  <figure class="fig" id="zf-avg">
+    <svg viewBox="0 0 640 220" role="img" aria-label="잡음 섞인 사진 여러 장을 평균하면, 그냥 더하기 방식은 원래 사람이 다시 보이고, 분산 보존 방식은 거의 회색이 됨"></svg>
+    <div class="ctrl">
+      <label for="zam">방식</label><input type="range" id="zam" min="0" max="1" step="1" value="0"><output id="zam-o"></output><label for="zan">평균 낸 장수</label><input type="range" id="zan" min="1" max="20" step="1" value="1"><output id="zan-o"></output>
+    </div>
+    <div class="read" id="zavg-read"></div>
+  </figure>
+
+  <h3>4장 쉽게: 모델이 배우는 것</h3>
+  <p class="ask">신경망은 정확히 무엇을 맞히도록 학습하나요?</p>
   <figure class="fig mini" id="c-loop">
     <svg viewBox="0 0 640 200" role="img" aria-label="사진에 잡음을 섞은 것을 디노이저에 넣어 섞인 잡음을 예측하게 하고, 진짜 잡음과 비교해 틀린 만큼 고침"></svg>
     <figcaption>학습 한 번 (보충 그림). 실제로는 수많은 사진과 여러 잡음 수준으로 이것을 반복합니다.</figcaption>
   </figure>
   <ol>
-    <li><b>섞기</b>: 사진 한 장에 무작위 잡음을 무작위 양만큼 섞습니다. 잡음의 양을 나타내는 번호가 <b>타임스텝(t)</b>입니다. t가 크면 거의 잡음, 작으면 거의 원본입니다.</li>
+    <li><b>섞기</b>: 사진에 무작위 잡음을 무작위 양만큼 섞습니다. 그 양의 번호가 <b>타임스텝(t)</b>입니다.</li>
     <li><b>맞히기</b>: 신경망(<b>디노이저</b>)이 섞인 사진과 t를 보고 "섞인 잡음"을 예측합니다.</li>
-    <li><b>고치기</b>: 진짜 잡음과 비교해 틀린 만큼 고칩니다(1차의 MSE와 경사하강법 그대로).</li>
+    <li><b>고치기</b>: 진짜 잡음과의 차이를 제곱해 더한 값(1차의 MSE)을 줄이도록 고칩니다.</li>
   </ol>
-  <p class="note">왜 사진이 아니라 잡음을 맞히나요? 원본에 더해진 잡음 전체를 맞히게 하는 쪽이 학습 신호가 덜 들쭉날쭉해 훨씬 잘 배운다는 것이 DDPM(2020)의 발견입니다(4장).</p>
+  <p><b>왜 "잡음 전체"를 맞히나요?</b> 한 단계만 되돌리게 하면, 그 한 걸음의 방향은 무작위라 정답이 예마다 제각각입니다. 출발점(원본)까지 가는 잡음 전체를 맞히게 하면 목표는 같으면서 정답이 훨씬 일정해 잘 배웁니다. 이것이 DDPM의 첫 번째 핵심입니다.</p>
+  <p><b>왜 t를 함께 넣나요?</b> 잡음이 많을 때는 "대략 가운데 쪽"밖에 알 수 없고, 잡음이 적을 때는 세밀한 구조를 봐야 합니다. 같은 위치라도 잡음 수준에 따라 가야 할 방향이 달라서, 모델에게 지금 몇 단계인지 알려 줘야 합니다. 그래서 디노이저는 앞 단계에서 큰 구조를, 뒤 단계에서 디테일을 다듬습니다.</p>
+  <p class="try"><b>재생해 보기:</b> 나선 데이터에서 각 위치가 가리키는 "원본 쪽" 화살표를 t에 따라 봅니다. t가 크면 모두 가운데로, 작으면 나선 자체로 향합니다 (4장과 같은 그림).</p>
+  <figure class="fig" id="zf-field">
+    <svg viewBox="0 0 640 270" role="img" aria-label="나선 데이터 주변의 벡터장. 시간 t가 크면 모든 화살표가 가운데를 향하고, t가 작으면 가장 가까운 나선 부분을 향함"></svg>
+    <div class="ctrl">
+      <label for="zff">시간 t</label><input type="range" id="zff" min="0.05" max="1" step="any" value="1"><output id="zff-o"></output>
+    </div>
+    <div class="read" id="zfield-read"></div>
+  </figure>
 
-  <h3>생성은 이렇게</h3>
-  <p class="ask">새 사진은 어떻게 나오나요?</p>
+  <h3>5장 쉽게: 잡음에서 사진 만들기</h3>
+  <p class="ask">생성은 어떻게 하고, 왜 잡음을 다시 넣나요?</p>
   <ol>
     <li><b>출발</b>: 순수한 잡음에서 시작합니다. 어떤 잡음인지는 <b>seed</b>가 정합니다(보충).</li>
     <li><b>빼기</b>: 디노이저가 예측한 잡음을 <b>조금만</b> 뺍니다.</li>
-    <li><b>반복</b>: 이것을 여러 번 반복합니다. 반복 횟수가 <b>steps</b>입니다. 한 번에 다 빼지 않고 조금씩 빼는 것이 핵심입니다.</li>
+    <li><b>반복</b>: 반복 횟수가 <b>steps</b>입니다. DDPM은 1000번이었습니다.</li>
   </ol>
   <figure class="fig mini" id="c-gen">
     <svg viewBox="0 0 640 224" role="img" aria-label="직접 학습한 작은 디퓨전 모델이 잡음에서 출발해 점점 손글씨 숫자를 만드는 과정 세 줄"></svg>
-    <figcaption>실제 생성 과정. 이 노트를 만들며 직접 학습한 작은 모델로 8 × 8 손글씨 숫자를 만든 것입니다(5장 "직접 해 보기", 보충 실험). 왼쪽 잡음에서 오른쪽으로 갈수록 숫자가 드러납니다.</figcaption>
+    <figcaption>실제 생성 과정. 이 노트를 만들며 직접 학습한 작은 모델로 8 × 8 손글씨 숫자를 만든 것입니다(5장 "직접 해 보기", 보충 실험).</figcaption>
   </figure>
+  <p><b>왜 매 단계 잡음을 다시 넣나요?</b> 디노이저는 "이 위치에서 평균적으로 원본은 어디쯤"을 예측합니다. 평균만 계속 따라가면 모든 결과가 데이터의 평균 쪽으로 몰리는데, <b>사진의 평균은 흐릿합니다</b>. 영상의 예로 Stable Diffusion에서 이 잡음 한 줄을 지우면 "작고 흐릿한 나무"가 나옵니다. 잡음을 조금씩 다시 넣으면 여러 갈래로 흩어져 다양하고 선명한 결과가 나옵니다. Julia Turc 영상의 말로는, 가장 높은 봉우리 하나만 찾는 게 아니라 여러 언덕을 확률대로 골라 올라야 하기 때문입니다.</p>
+  <p class="try"><b>재생해 보기:</b> 잡음에서 출발한 점 64개를 나선으로 되돌립니다. 방식을 바꿔 DDPM(잡음 넣음), 잡음 뺌, DDIM을 비교합니다 (5장과 같은 그림).</p>
+  <figure class="fig" id="zf-gen">
+    <svg viewBox="0 0 640 280" role="img" aria-label="잡음에서 출발한 점들이 단계를 거치며 나선으로 돌아가는 모습. 잡음을 더하는 DDPM과 DDIM은 나선 전체에 내려앉고, 잡음을 빼면 가운데로 몰림"></svg>
+    <div class="ctrl">
+      <label for="zgm">방식</label><input type="range" id="zgm" min="0" max="2" step="1" value="0"><output id="zgm-o"></output>
+      <label for="zgk">진행</label><input type="range" id="zgk" min="0" max="40" step="1" value="0"><output id="zgk-o"></output>
+    </div>
+    <div class="read" id="zgen-read"></div>
+  </figure>
+
+  <p><b>DDIM과 샘플러</b>: 1000번은 너무 느려서, 학습은 그대로 둔 채 잡음을 넣지 않고 걸음 크기를 새로 맞추는 <b>DDIM</b>이 나왔습니다. 훨씬 적은 단계로 같은 종류의 결과를 내고, 같은 seed면 늘 같은 결과(결정적)입니다. 이처럼 "잡음을 어떤 방식으로 뺄지"의 계산법이 <b>샘플러</b>입니다. 잡음을 다시 넣는 계열(SDE, 다양함)과 안 넣는 계열(ODE, 빠름)이 있고, ComfyUI의 euler, dpmpp, ddim 목록이 바로 이것입니다(보충). 최신 모델(WAN 등)은 DDIM을 일반화한 <b>flow matching</b>을 씁니다.</p>
+
+  <h3>6장 쉽게: 프롬프트로 조종하기</h3>
+  <p class="ask">프롬프트는 어떻게 그림을 바꾸나요?</p>
+  <ul>
+    <li><b>CLIP</b>: 사진과 그 설명 글을 같은 벡터 공간에 놓도록 4억 쌍으로 학습한 모델입니다. 맞는 쌍은 가깝게, 안 맞는 쌍은 멀게 배웁니다. 프롬프트는 CLIP 같은 텍스트 인코더가 벡터로 바꿉니다.</li>
+    <li><b>조건 부여</b>: 그 텍스트 벡터를 디노이저에 입력으로 하나 더 넣습니다(4장에서 t를 넣은 것과 같은 방식, 주로 cross-attention).</li>
+    <li><b>조건만으로는 약함</b>: 영상의 예로 조건만 주면 "사막과 그림자는 있는데 나무가 없는" 결과가 나옵니다.</li>
+    <li><b>CFG (classifier-free guidance)</b>: 같은 위치에서 "프롬프트 없이" 갈 방향과 "프롬프트 있음" 방향을 둘 다 구해, 그 <b>차이를 몇 배로 키워</b> 프롬프트 쪽으로 더 세게 밉니다. 그 배율이 ComfyUI의 cfg 값입니다. 영상에서는 약 2부터 나무가 보이고 키울수록 커졌습니다.</li>
+    <li><b>negative prompt</b>: "프롬프트 없이" 자리에 "원하지 않는 것"을 넣어, 그 방향에서 멀어지게 합니다. WAN은 손가락이 더 있음, 뒤로 걷기 같은 것을 넣습니다.</li>
+  </ul>
+  <p class="try"><b>재생해 보기:</b> α(cfg)를 바꿔 가며 "고양이" 조건으로 생성한 점들이 어디에 내려앉는지 봅니다 (6장과 같은 그림).</p>
+  <figure class="fig" id="zf-cfg">
+    <svg viewBox="0 0 640 280" role="img" aria-label="나선의 안쪽은 사람, 가운데는 개, 바깥은 고양이 구간. α가 커질수록 고양이 조건으로 생성한 점들이 바깥 고양이 구간에 모임"></svg>
+    <div class="ctrl">
+      <label for="zca">α</label><input type="range" id="zca" min="0" max="5" step="any" value="1"><output id="zca-o"></output>
+    </div>
+    <div class="read" id="zcfg-read"></div>
+  </figure>
+
+  <h3>7장 쉽게: 손실은 왜 "잡음 MSE"인가</h3>
+  <p class="ask">7장의 긴 유도는 결국 무슨 이야기인가요?</p>
+  <p>원래 목표는 "모델이 진짜 같은 사진을 만들 확률을 최대로"입니다. 그런데 이 확률은 잡음에서 사진까지 가능한 모든 경로를 더해야 해서 직접 계산할 수 없습니다. 그래서 5차 VAE와 똑같은 요령(ELBO)으로 계산할 수 있는 대체 목표로 바꾸고, 정리하다 보면 필요 없는 항이 빠지고, 마지막에 "<b>진짜 잡음과 예측 잡음의 차이를 줄여라</b>"라는 아주 단순한 손실만 남습니다. 4장에서 쓴 손실이 그냥 정한 것이 아니라 확률 이론에서 나온 것이라는 게 요점이고, 유도 과정 자체는 몰라도 됩니다.</p>
 
   <h3>ComfyUI의 값과 연결</h3>
   <p class="ask">평소 만지는 값들은 각각 무엇인가요?</p>
@@ -420,16 +518,16 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   <p class="ask">어디부터 자세히 보면 되나요?</p>
   <div class="tbl"><table>
     <tr><th>궁금한 것</th><th>장</th></tr>
-    <tr><td>잡음을 섞는 사진 그림, 역사</td><td><a href="#ch1">1장</a></td></tr>
-    <tr><td>"사진 = 점", 확률 지형과 나침반 그림</td><td><a href="#ch2">2장</a></td></tr>
-    <tr><td>잡음 섞는 식, 숫자 묶음 계산</td><td><a href="#ch3">3장</a> (수식)</td></tr>
-    <tr><td>왜 잡음을 맞히나, 학습 코드</td><td><a href="#ch4">4장</a></td></tr>
-    <tr><td>샘플러, DDIM, 직접 해 본 실험</td><td><a href="#ch5">5장</a></td></tr>
-    <tr><td>CLIP, CFG, negative prompt</td><td><a href="#ch6">6장</a></td></tr>
-    <tr><td>손실의 수학적 유도</td><td><a href="#ch7">7장</a> (심화, 몰라도 됨)</td></tr>
+    <tr><td>원문 영상의 시간별 설명, DDPM 역사</td><td><a href="#ch1">1장</a></td></tr>
+    <tr><td>"사진 = 점", 확률 지형과 나침반</td><td><a href="#ch2">2장</a></td></tr>
+    <tr><td>잡음 섞는 식과 기호, 숫자 묶음 계산</td><td><a href="#ch3">3장</a> (수식)</td></tr>
+    <tr><td>Algorithm 1, 학습 코드</td><td><a href="#ch4">4장</a></td></tr>
+    <tr><td>Algorithm 2, 직접 해 본 실험, SDE·ODE</td><td><a href="#ch5">5장</a></td></tr>
+    <tr><td>CLIP 학습법, CFG 식</td><td><a href="#ch6">6장</a></td></tr>
+    <tr><td>손실의 수학적 유도</td><td><a href="#ch7">7장</a> (심화)</td></tr>
   </table></div>
 
-  <div class="recap"><b class="rt">이 장 요약</b><ul><li>디퓨전 = 사진에 잡음을 섞어 "섞인 잡음 맞히기"를 가르치고, 생성할 때는 잡음에서 예측한 잡음을 조금씩 빼기를 반복하는 것입니다.</li><li>학습: 섞기(타임스텝 t) → 디노이저가 잡음 예측 → 진짜 잡음과 비교해 고침.</li><li>생성: seed로 정한 잡음에서 출발 → steps만큼 빼기 반복. 빼는 방식이 샘플러, 프롬프트 쪽으로 미는 세기가 cfg입니다.</li><li>실제로는 VAE의 잠재 공간에서 일어나고, 프롬프트는 CLIP이 벡터로 바꿔 넣습니다.</li></ul></div>
+  <div class="recap"><b class="rt">이 장 요약</b><ul><li>디퓨전 = 사진에 잡음을 섞어 "섞인 잡음 맞히기"를 가르치고, 생성할 때는 잡음에서 예측한 잡음을 조금씩 빼기를 반복하는 것입니다.</li><li>사진은 고차원 공간의 점이고 잡음은 무작위 걸음입니다. 모델은 "오르막 쪽"을 알려 주는 나침반이고, 잡음으로 언덕을 퍼뜨려 멀리서도 방향을 알게 합니다.</li><li>학습: 섞기(타임스텝 t) → 디노이저가 잡음 예측 → 진짜 잡음과 비교해 고침. 잡음 전체를 맞혀야 잘 배우고, t를 함께 넣어야 합니다.</li><li>생성: seed로 정한 잡음에서 steps만큼 빼기 반복. 잡음을 다시 넣어야 흐려지지 않고, DDIM·ODE 샘플러는 넣지 않는 대신 빠릅니다.</li><li>프롬프트는 CLIP이 벡터로 바꿔 넣고, cfg는 "있음 − 없음" 차이를 키우는 배율, negative prompt는 "없음" 자리에 들어갑니다.</li></ul></div>
 </section>
 
 <section class="page ch" id="ch1" hidden>
@@ -1404,6 +1502,11 @@ const clamp01=v=>Math.max(0,Math.min(1,v));
 function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 
+
+/* 0장에 같은 그림을 한 번 더 두기 위한 장치: id 앞에 붙이는 접두어 */
+let PRE='';
+const $P=id=>document.getElementById(PRE+id);
+const mirror=(fn,pre)=>()=>{const o=PRE;PRE=pre;try{fn();}finally{PRE=o;}};
 /* ---------- 공통: 나선 데이터 (Welch Labs의 2차원 예를 따라 만든 보충 데이터) ---------- */
 const SP=(()=>{const r=rng(7),a=[];const n=120;for(let i=0;i<n;i++){const s=i/(n-1),ang=0.4+3.4*Math.PI*s,rad=0.22+0.9*s;a.push([rad*Math.cos(ang)+0.015*gauss(r),rad*Math.sin(ang)+0.015*gauss(r),s]);}return a;})();
 const CLS=s=>s<1/3?0:(s<2/3?1:2);  // 0 사람(안쪽) · 1 개(가운데) · 2 고양이(바깥)
@@ -1439,7 +1542,7 @@ function grid7(t,x,y,cs){let s='';const ab=AB[t],sa=Math.sqrt(ab),sn=Math.sqrt(1
   for(let i=0;i<7;i++)for(let j=0;j<7;j++){const x0=D7[i][j]?1:-1,v=sa*x0+sn*EPS7[i*7+j];s+=R(x+j*cs,y+i*cs,cs,cs,'ink',clamp01((v+1)/2)*0.9,'rule',0.5);}
   return s;}
 function noisefig(){
-  const t=Math.round(+$('nt').value),ab=AB[t],sa=Math.sqrt(ab),sn=Math.sqrt(1-ab);
+  const t=Math.round(+$P('nt').value),ab=AB[t],sa=Math.sqrt(ab),sn=Math.sqrt(1-ab);
   let s=IMG(phURL(sa,sn,'n'+t),30,34,154)+R(30,34,154,154,null,null,'ink2',1);
   s+=TX(107,24,'x'+SB('t')+'  (t = '+t+')','ink','middle',13,600);
   s+=TX(107,210,t===0?'깨끗한 원본 x₀':(t>=900?'거의 순수 잡음':'원본 + 잡음'),t===0?'blue':(t>=900?'amber':'ink2'),'middle',12);
@@ -1452,9 +1555,9 @@ function noisefig(){
   [0,250,500,750,1000].forEach((tt,i)=>{const x=240+i*76,on=Math.abs(tt-t)<=60;
     s+=IMG(phURL(Math.sqrt(AB[tt]),Math.sqrt(1-AB[tt]),'n'+tt),x,158,56)+R(x-2,156,60,60,null,null,on?'green':'rule',on?2:1);
     s+=TX(x+28,232,'t = '+tt,on?'green':'ink2','middle',11);});
-  $('f-noise').querySelector('svg').innerHTML=s;
-  $('nt-o').textContent=t;
-  $('noise-read').innerHTML=`ᾱ<sub>${t}</sub> = ${f(ab,t>600?5:3)} → 원본 ${f(100*ab,1)}%, 잡음 ${f(100*(1-ab),1)}% (분산 기준)`;
+  $P('f-noise').querySelector('svg').innerHTML=s;
+  $P('nt-o').textContent=t;
+  $P('noise-read').innerHTML=`ᾱ<sub>${t}</sub> = ${f(ab,t>600?5:3)} → 원본 ${f(100*ab,1)}%, 잡음 ${f(100*(1-ab),1)}% (분산 기준)`;
 }
 bind(['nt'],noisefig); PH.cb.push(noisefig);
 
@@ -1466,7 +1569,7 @@ const p2x=v=>P2.cx+v*P2.S, p2y=v=>P2.cy-v*P2.S;
 function axes2(){return LN(p2x(-2.6),p2y(0),p2x(2.6),p2y(0),'rule',1)+LN(p2x(0),p2y(-2.6),p2x(0),p2y(2.6),'rule',1)+TX(p2x(2.6),p2y(0)-6,'픽셀 1','ink2','end',11)+TX(p2x(0)-6,p2y(2.6)+10,'픽셀 2','ink2','end',11);}
 const bright=v=>clamp01((v+1.4)/2.8);
 function walkfig(){
-  const k=Math.round(+$('wk').value),cur=WALK[k];
+  const k=Math.round(+$P('wk').value),cur=WALK[k];
   let s=axes2()+spiralDots(p2x,p2y);
   s+=PL(WALK.slice(0,k+1).map(p=>[p2x(p[0]),p2y(p[1])]),'amber',1.2,0.85);
   s+=DOT(p2x(WALK[0][0]),p2y(WALK[0][1]),5,'blue',1)+TX(p2x(WALK[0][0])-9,p2y(WALK[0][1])+5,'x₀','blue','end',13);
@@ -1477,9 +1580,9 @@ function walkfig(){
   s+=TX(330,180,'점의 좌표 = 두 픽셀의 값','ink2','start',12);
   s+=TX(330,200,'(값이 클수록 밝게 칠함, 보충)','ink2','start',11);
   s+=TX(330,232,k===0?'잡음 없음: 나선 위의 점':`잡음을 ${k}번 더함`,k===0?'blue':'amber','start',13,600);
-  $('f-walk').querySelector('svg').innerHTML=s;
-  $('wk-o').textContent=k;
-  $('walk-read').innerHTML=k===0?'출발점 x₀: 나선(진짜 이미지들) 위의 한 점':`${k}걸음째: 출발점에서 거리 ${f(Math.hypot(cur[0]-WALK[0][0],cur[1]-WALK[0][1]),2)}`;
+  $P('f-walk').querySelector('svg').innerHTML=s;
+  $P('wk-o').textContent=k;
+  $P('walk-read').innerHTML=k===0?'출발점 x₀: 나선(진짜 이미지들) 위의 한 점':`${k}걸음째: 출발점에서 거리 ${f(Math.hypot(cur[0]-WALK[0][0],cur[1]-WALK[0][1]),2)}`;
 }
 bind(['wk'],walkfig);
 
@@ -1513,7 +1616,7 @@ const abOf=t=>Math.max(1e-6,Math.cos(Math.PI*t/2)**2);
 const PF={cx:170,cy:135,S:48};
 const pfx=v=>PF.cx+v*PF.S, pfy=v=>PF.cy-v*PF.S;
 function fieldfig(){
-  const t=+$('ff').value,ab=abOf(t);
+  const t=+$P('ff').value,ab=abOf(t);
   let s=R(pfx(-2.6),pfy(2.6),5.2*PF.S,5.2*PF.S,null,null,'rule',1)+spiralDots(pfx,pfy,'blue',0.5);
   let nearC=0,n=0;
   for(let i=0;i<13;i++)for(let j=0;j<13;j++){
@@ -1530,9 +1633,9 @@ function fieldfig(){
   const mode=t>0.6?'거의 모든 화살표가 가운데(평균)로':(t>0.3?'가운데 → 나선 자체로 바뀌는 중':'가장 가까운 나선 부분으로');
   s+=TX(340,196,mode,'ink','start',13,600);
   s+=TX(340,222,'평균 근처를 가리키는 화살표: '+Math.round(100*nearC/n)+'%','ink2','start',12);
-  $('f-field').querySelector('svg').innerHTML=s;
-  $('ff-o').textContent=f(t,2);
-  $('field-read').innerHTML=`t = ${f(t,2)}: ${mode} (t가 크면 거친 방향, 작으면 세밀한 구조)`;
+  $P('f-field').querySelector('svg').innerHTML=s;
+  $P('ff-o').textContent=f(t,2);
+  $P('field-read').innerHTML=`t = ${f(t,2)}: ${mode} (t가 크면 거친 방향, 작으면 세밀한 구조)`;
 }
 bind(['ff'],fieldfig);
 
@@ -1555,7 +1658,7 @@ const nearSpiral=p=>{let d=1e9;for(const q of SP){const v=Math.hypot(p[0]-q[0],p
 const PG={cx:160,cy:140,S:46};
 const pgx=v=>PG.cx+v*PG.S, pgy=v=>PG.cy-v*PG.S;
 function genfig(){
-  const m=Math.round(+$('gm').value),k=Math.round(+$('gk').value),tr=GEN[m],cur=tr[k];
+  const m=Math.round(+$P('gm').value),k=Math.round(+$P('gk').value),tr=GEN[m],cur=tr[k];
   let s=R(pgx(-2.7),pgy(2.7),5.4*PG.S,5.4*PG.S,null,null,'rule',1)+spiralDots(pgx,pgy,'blue',0.3);
   s+=PL(tr.slice(0,k+1).map(q=>[pgx(q[0][0]),pgy(q[0][1])]),'violet',1.3,0.9);
   cur.forEach(p=>{if(Math.abs(p[0])<2.7&&Math.abs(p[1])<2.7) s+=DOT(pgx(p[0]),pgy(p[1]),2.6,'amber',0.9);});
@@ -1571,10 +1674,10 @@ function genfig(){
   s+=TX(330,170,`(나선 데이터 자체의 퍼짐: ${f(SPREAD0,2)})`,'ink2','start',11);
   s+=DOT(336,200,3,'amber',0.9)+TX(346,204,'생성 중인 점 64개','ink2','start',12);
   s+=LN(330,226,344,226,'violet',1.6)+TX(350,230,'점 하나의 경로','ink2','start',12);
-  $('f-gen').querySelector('svg').innerHTML=s;
-  $('gm-o').textContent=['DDPM','잡음 뺌','DDIM'][m];
-  $('gk-o').textContent=k+'/'+GT;
-  $('gen-read').innerHTML=k<GT?`${nm}: 잡음에서 출발해 ${k}단계 진행`:(m===1?'끝: 점들이 가운데로 몰렸다가 나선 안쪽 한 곳에 모임 (다양성 없음) → 이미지라면 평균 = 흐릿함':'끝: 점들이 나선 전체에 고르게 내려앉음');
+  $P('f-gen').querySelector('svg').innerHTML=s;
+  $P('gm-o').textContent=['DDPM','잡음 뺌','DDIM'][m];
+  $P('gk-o').textContent=k+'/'+GT;
+  $P('gen-read').innerHTML=k<GT?`${nm}: 잡음에서 출발해 ${k}단계 진행`:(m===1?'끝: 점들이 가운데로 몰렸다가 나선 안쪽 한 곳에 모임 (다양성 없음) → 이미지라면 평균 = 흐릿함':'끝: 점들이 나선 전체에 고르게 내려앉음');
 }
 const SPREAD0=(()=>Math.sqrt(SP.reduce((a,p)=>a+(p[0]-SPM[0])**2+(p[1]-SPM[1])**2,0)/SP.length))();
 bind(['gm','gk'],genfig);
@@ -1589,7 +1692,7 @@ const PC={cx:160,cy:140,S:52};
 const pcx=v=>PC.cx+v*PC.S, pcy=v=>PC.cy-v*PC.S;
 const nearestCls=p=>{let d=1e9,c=0;for(const q of SP){const v=Math.hypot(p[0]-q[0],p[1]-q[1]);if(v<d){d=v;c=CLS(q[2]);}}return [c,d];};
 function cfgfig(){
-  const a=+$('ca').value;
+  const a=+$P('ca').value;
   let s=R(pcx(-2.5),pcy(2.5),5*PC.S,5*PC.S,null,null,'rule',1);
   SP.forEach(p=>{s+=DOT(pcx(p[0]),pcy(p[1]),2,CLS(p[2])===2?'amber':'blue',CLS(p[2])===2?0.55:0.3);});
   // 생성
@@ -1617,9 +1720,9 @@ function cfgfig(){
   s+=DOT(334,192,3,'green',0.9)+TX(344,196,'고양이 조건으로 생성한 점 40개','ink2','start',12);
   s+=TX(330,226,`고양이 구간에 내려앉음: ${Math.round(100*inCat/CP)}%`,'ink','start',13,600);
   s+=TX(330,248,`나선 위 어딘가에 내려앉음: ${Math.round(100*onSp/CP)}%`,'ink2','start',12);
-  $('f-cfg').querySelector('svg').innerHTML=s;
-  $('ca-o').textContent=f(a,1);
-  $('cfg-read').innerHTML=`α = ${f(a,1)}: 고양이 조건으로 만든 점 중 ${Math.round(100*inCat/CP)}%가 고양이 구간에 내려앉음`;
+  $P('f-cfg').querySelector('svg').innerHTML=s;
+  $P('ca-o').textContent=f(a,1);
+  $P('cfg-read').innerHTML=`α = ${f(a,1)}: 고양이 조건으로 만든 점 중 ${Math.round(100*inCat/CP)}%가 고양이 구간에 내려앉음`;
 }
 bind(['ca'],cfgfig);
 
@@ -1727,7 +1830,7 @@ const npdf1=(x,m,v)=>Math.exp(-0.5*(x-m)**2/v)/Math.sqrt(2*Math.PI*v);
 /* ---------- 2장. 확률 지형과 나침반 ---------- */
 const LDATA=[-2.2,0.4,1.6], LS=0.15, BALL=3.4;
 function landfig(){
-  const t=+$('lt').value, ab=Math.max(1e-3,Math.cos(Math.PI*t/2)**2);
+  const t=+$P('lt').value, ab=Math.max(1e-3,Math.cos(Math.PI*t/2)**2);
   const p=x=>LDATA.reduce((a,m)=>a+npdf1(x,Math.sqrt(ab)*m,ab*LS*LS+1-ab)/3,0);
   const X0=40,X1=600,Y0=220,K=150/0.95,px=x=>X0+(x+4)/8*(X1-X0),py=d=>Y0-Math.min(175,d*K);
   let s=LN(X0,Y0,X1,Y0,'ink2',1);
@@ -1742,9 +1845,9 @@ function landfig(){
   s+=TX(24,26,'t = '+f(t,2)+(t<0.05?' (잡음 없음: 원래 지형)':(t>0.95?' (잡음 최대: N(0, 1))':'')),'ink','start',13,600);
   s+=TX(24,48,'초록 = 확률 지형 pₜ(x), 파랑 막대 = 훈련 이미지, 주황 공 = 생성을 시작한 점','ink2','start',11);
   s+=TX(bx,Y0+18,'공 위치','amber','middle',11);
-  $('f-land').querySelector('svg').innerHTML=s;
-  $('lt-o').textContent=f(t,2);
-  $('land-read').innerHTML=`공 위치의 높이 p = ${pb<1e-4?pb.toExponential(1):f(pb,4)}, 기울기 = ${Math.abs(slope)<1e-4?slope.toExponential(1):f(slope,4)} → ${L>3?'언덕이 퍼져 공까지 닿음: 오를 방향을 앎':'공 근처가 평평해서 나침반이 쓸모없음'}`;
+  $P('f-land').querySelector('svg').innerHTML=s;
+  $P('lt-o').textContent=f(t,2);
+  $P('land-read').innerHTML=`공 위치의 높이 p = ${pb<1e-4?pb.toExponential(1):f(pb,4)}, 기울기 = ${Math.abs(slope)<1e-4?slope.toExponential(1):f(slope,4)} → ${L>3?'언덕이 퍼져 공까지 닿음: 오를 방향을 앎':'공 근처가 평평해서 나침반이 쓸모없음'}`;
 }
 bind(['lt'],landfig);
 
@@ -1790,7 +1893,7 @@ function epsK(k){if(!EPSK[k]&&PH.ready){const r=rng(100+k),a=new Float32Array(PH
 function arrURL(fn,key){if(!PH.ready)return null;if(PH.cache[key])return PH.cache[key];const N=PH.n,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),id=x.createImageData(N,N);
   for(let i=0;i<N*N;i++){for(let ch=0;ch<3;ch++)id.data[i*4+ch]=Math.round(255*clamp01((fn(i*3+ch)+1)/2));id.data[i*4+3]=255;}x.putImageData(id,0,0);const u=c.toDataURL('image/png');PH.cache[key]=u;return u;}
 function avgfig(){
-  const m=Math.round(+$('am').value),n=Math.round(+$('an').value),ab=0.98**300,a=m===0?1:Math.sqrt(ab),c=m===0?Math.sqrt(300*0.02):Math.sqrt(1-ab);
+  const m=Math.round(+$P('am').value),n=Math.round(+$P('an').value),ab=0.98**300,a=m===0?1:Math.sqrt(ab),c=m===0?Math.sqrt(300*0.02):Math.sqrt(1-ab);
   let s='';
   if(PH.ready){for(let k=0;k<n;k++)epsK(k);}
   const one=arrURL(i=>a*PH.x0[i]+c*epsK(0)[i],'a1_'+m);
@@ -1803,9 +1906,9 @@ function avgfig(){
   s+=TX(410,104,'잡음 크기: '+f(c,2)+' → 평균하면 '+f(c/Math.sqrt(n),2),'amber','start',13);
   s+=TX(410,140,m===0?'잡음은 평균하면 줄지만':'원본 계수가 0.048뿐이라','ink2','start',12)+TX(410,160,m===0?'원본은 그대로 남음':'평균해도 거의 회색','ink2','start',12);
   s+=TX(410,190,m===0?'→ 사람이 다시 보임':'→ 원본 정보가 사라짐',m===0?'red':'green','start',13,600);
-  $('f-avg').querySelector('svg').innerHTML=s;
-  $('am-o').textContent=m===0?'그냥 더하기':'분산 보존';$('an-o').textContent=n;
-  $('avg-read').innerHTML=m===0?`그냥 더하기: 잡음 ${n}장을 평균하면 잡음 크기가 ${f(c,2)} → ${f(c/Math.sqrt(n),2)}로 줄고 원본(계수 1)은 남음`:`분산 보존: 원본이 0.048배로 줄어 있어서 평균해도 원본이 거의 보이지 않음`;
+  $P('f-avg').querySelector('svg').innerHTML=s;
+  $P('am-o').textContent=m===0?'그냥 더하기':'분산 보존';$P('an-o').textContent=n;
+  $P('avg-read').innerHTML=m===0?`그냥 더하기: 잡음 ${n}장을 평균하면 잡음 크기가 ${f(c,2)} → ${f(c/Math.sqrt(n),2)}로 줄고 원본(계수 1)은 남음`:`분산 보존: 원본이 0.048배로 줄어 있어서 평균해도 원본이 거의 보이지 않음`;
 }
 bind(['am','an'],avgfig); PH.cb.push(avgfig);
 
@@ -1897,6 +2000,10 @@ function c0blur(){const el=$('c-blur');if(!el)return;let s='';const C=5;
   s+=TX(430,60,'여러 숫자가 골고루','amber','start',12)+TX(430,126,'모두 평균처럼 흐림','red','start',12)+TX(430,192,'비슷한 모양으로 몰림','red','start',12);
   el.querySelector('svg').innerHTML=s;}
 PH.cb.push(c0two,c0loop); c0gen(); c0blur();
+
+/* ---------- 0장: 각 장의 그림을 한 번 더 (접두어 z) ---------- */
+[[noisefig,['nt'],true],[walkfig,['wk']],[landfig,['lt']],[avgfig,['am','an'],true],[fieldfig,['ff']],[genfig,['gm','gk']],[cfgfig,['ca']]].forEach(([fn,ids,ph])=>{
+  if(!document.getElementById('z'+ids[0])) return; const w=mirror(fn,'z'); bind(ids.map(i=>'z'+i),w); if(ph) PH.cb.push(w);});
 })();
 </script>
 
@@ -2124,6 +2231,11 @@ SCENES['f-paths']=[
   {dur:3, cut:{qm:2,qk:0}, cap:'매끄러우니 큰 걸음으로도 될까요? 10단계만 써 봅니다.', line:'ODE 10단계'},
   {dur:6, set:{qk:1}, cap:'10단계(점 10개)만으로도 두 봉우리에 도착합니다. ODE 샘플러가 빠른 이유입니다.', line:'10단계로도 도착 → 빠름'}
 ];
+
+/* 0장 복사본: 같은 대본을 접두어 z 붙은 슬라이더에 */
+['f-noise','f-walk','f-land','f-avg','f-field','f-gen','f-cfg'].forEach(fid=>{
+  const pk=o=>{if(!o)return o;const r={};Object.keys(o).forEach(k=>r['z'+k]=o[k]);return r;};
+  SCENES['z'+fid]=SCENES[fid].map(sc=>Object.assign({},sc,{cut:pk(sc.cut),set:pk(sc.set)}));});
 
 initScenes();
 })();
