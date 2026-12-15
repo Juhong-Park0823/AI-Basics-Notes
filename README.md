@@ -43,6 +43,7 @@
 
 - [But how do AI images and videos actually work?](https://www.youtube.com/watch?v=iv-5mZ_9CPY) — Welch Labs (3Blue1Brown 게스트 영상)
 - [Diffusion Models: DDPM | Generative AI Animated](https://www.youtube.com/watch?v=EhndHhIvWWw) — Deepia
+- [The physics behind diffusion models](https://www.youtube.com/watch?v=R0uMcXsfo2o) — Julia Turc (추가 자료)
 
 ## 6차 원문 영상
 
