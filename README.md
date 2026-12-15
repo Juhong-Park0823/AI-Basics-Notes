@@ -12,7 +12,7 @@
 | `ai-stage3.html` | 3차. 합성곱 신경망 (개요, 1~5장, 용어·기호) |
 | `ai-stage4.html` | 4차. 오토인코더와 U-Net (개요, 1~5장, 용어·기호) |
 | `ai-stage5.html` | 5차. VAE와 GAN (개요, 1~5장, 용어·기호) |
-| (6차) | Transformer와 ViT. 준비 중 |
+| `ai-stage6.html` | 6차. Transformer와 ViT (개요, 1~6장, 용어·기호) |
 | `ai-stage7.html` | 7차. 디퓨전 (개요, 1~7장, 용어·기호) |
 
 모든 페이지 위쪽의 차수 메뉴로 다른 차수와 미적분 노트로 이동할 수 있습니다. 각 페이지는 한 파일 안에 CSS와 JS가 모두 들어 있습니다.
@@ -26,6 +26,7 @@
 - 색 뜻(3차): 파랑 = 입력, 보라 = 필터·가중치, 초록 = feature map, 주황 = 현재 위치·풀링, 빨강 = 오류율·문제점.
 - 색 뜻(4차): 파랑 = 입력·복원, 보라 = 인코더·디코더·필터, 초록 = 잠재 표현·작은 입력, 주황 = 현재 위치·풀링, 빨강 = 오차·한계.
 - 색 뜻(5차): 파랑 = 입력·진짜 데이터·복원, 보라 = 인코더·디코더·생성자·학습 중인 분포, 초록 = 잠재 공간·μ와 σ·판별자, 주황 = 무작위로 뽑는 값·확률, 빨강 = 손실·문제점.
+- 색 뜻(6차): 파랑 = 토큰·임베딩(데이터), 보라 = 가중치 행렬 W, 주황 = 쿼리·키·어텐션 점수, 초록 = 값·업데이트·확률, 빨강 = 마스킹·문제점.
 - 색 뜻(7차): 파랑 = 깨끗한 이미지 x₀·데이터, 주황 = 더하는 잡음 ε·무작위 값, 보라 = 신경망·예측값, 초록 = 시간 단계 t·잡음 스케줄·조건, 빨강 = 손실·문제점.
 - 글꼴: 본문 Pretendard, 수식 STIX Two Text.
 
@@ -37,6 +38,12 @@
 
 - [But how do AI images and videos actually work?](https://www.youtube.com/watch?v=iv-5mZ_9CPY) — Welch Labs (3Blue1Brown 게스트 영상)
 - [Diffusion Models: DDPM | Generative AI Animated](https://www.youtube.com/watch?v=EhndHhIvWWw) — Deepia
+
+## 6차 원문 영상
+
+- [트랜스포머, ChatGPT가 트랜스포머로 만들어졌죠. - DL5](https://www.youtube.com/watch?v=g38aoGttLhI) — 3Blue1Brown 한국어 (원본 wjZofJX0v4M)
+- [그 이름도 유명한 어텐션 - DL6](https://www.youtube.com/watch?v=_Z3rXeJahMs) — 3Blue1Brown 한국어 (원본 eMlx5fFNoYc)
+- [Vision Transformer](https://www.youtube.com/watch?v=vJF3TBI8esQ) — AGI Lambda
 
 ## 5차 원문 영상
 
