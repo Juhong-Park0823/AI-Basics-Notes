@@ -420,6 +420,15 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   </table></div>
   <p>문제는 지형의 모양 p(x)를 모른다는 것입니다. 가진 것은 막대 몇 개뿐이고, 지형 전체를 추론하는 것은 어렵고 훈련 데이터 밖에서는 통하지 않습니다. 영상은 "뉴욕의 모든 길을 알아도 샌프란시스코에서는 도움이 안 된다"고 비유합니다. 그래서 원하는 것은 지도가 아니라 <b>나침반</b>, 즉 어디에 놓이든 지금 위치에서 <b>확률이 더 높은 쪽으로 한 걸음</b>을 알려 주는 모델입니다. 이 나침반이 4장의 score function입니다.</p>
   <p>그런데 실제 이미지는 픽셀 공간의 아주 작은 부분이라, 지형 대부분이 <b>평지</b>입니다. 허허벌판에 선 공에게는 나침반이 쓸모없습니다. 오를 기울기가 없으니까요. 그래서 잡음으로 <b>언덕을 퍼뜨립니다</b>. 실제 이미지 근처에 가상의 입자를 두고 확산시키면, 시간이 갈수록 언덕도 넓게 퍼져 멀리서도 방향을 알 수 있습니다. 공이 다가갈수록 다시 언덕을 날카롭게 해서 실제 데이터를 찾게 합니다. 이렇게 시간에 따라 바뀌는 지형을 <b>p<sub>t</sub>(x)</b>("시각 t에서 x의 확률")로 씁니다. 잉크 농도나 열처럼 물리에서는 흔한, 시간에 따라 변하는 분포입니다.</p>
+  <p class="try"><b>재생해 보기:</b> 1차원으로 그린 확률 지형입니다. t를 올리면 잡음 때문에 언덕이 퍼지면서, 멀리 있는 공에게도 오르막 방향이 생깁니다 (영상의 비유를 계산으로 다시 그린 보충 그림).</p>
+  <figure class="fig" id="f-land">
+    <svg viewBox="0 0 640 250" role="img" aria-label="1차원 확률 지형. 시간 t가 0이면 훈련 이미지 근처에만 뾰족한 언덕이 있어 멀리 있는 공 근처가 평평하고, t가 커지면 언덕이 퍼져 공에게도 오르막이 생김"></svg>
+    <div class="ctrl">
+      <label for="lt">시간 t</label><input type="range" id="lt" min="0" max="1" step="any" value="0"><output id="lt-o"></output>
+    </div>
+    <div class="read" id="land-read"></div>
+  </figure>
+
   <div class="tbl"><table>
     <tr><th>기호</th><th>읽는 법 (보충)</th><th>뜻</th></tr>
     <tr><td class="m">p(x)</td><td>피 오브 엑스</td><td>데이터의 지형(분포). 고정</td></tr>
@@ -457,6 +466,14 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
     <tr><td><b>|</b> (세로줄)</td><td>"~가 주어졌을 때" (기븐)</td><td>q(x<sub>t</sub> | x<sub>0</sub>): 원본을 알 때 x<sub>t</sub>의 분포</td></tr>
     <tr><td><b>‖ v ‖²</b> (노름 제곱)</td><td>숫자 묶음 v의 모든 성분을 제곱해 더한 값. 묶음 전체의 "크기"</td><td>아래 계산</td></tr>
   </table></div>
+  <p class="try"><b>재생해 보기:</b> 우주비행사 사진의 4 × 4 조각(실제 픽셀 값)으로 x₀ → √ᾱ·x₀ → x<sub>t</sub> → 손실 ‖ε − ε<sub>θ</sub>‖²까지 칸마다 직접 계산합니다. 주황 테두리 칸 하나를 따라가 보세요 (t = 250, 잡음과 예측 오차는 보충 예시).</p>
+  <figure class="fig" id="f-grid">
+    <svg viewBox="0 0 640 244" role="img" aria-label="사진의 4 곱하기 4 조각 숫자에 0.724를 곱하고, 잡음 숫자에 0.690을 곱해 같은 자리끼리 더하면 x_t가 되고, 예측 잡음과의 차이를 제곱해 모두 더하면 손실 숫자 하나가 됨"></svg>
+    <div class="ctrl">
+      <label for="gq">단계</label><input type="range" id="gq" min="0" max="5" step="1" value="0"><output id="gq-o"></output>
+    </div>
+    <div class="read" id="grid-read"></div>
+  </figure>
   <p><b>왜 절댓값 |a|가 아니라 ‖v‖로 쓰나요?</b> 절댓값 |a|는 숫자 <b>하나</b>의 크기입니다(|−3| = 3). ‖v‖(노름)는 숫자 <b>묶음</b>(벡터) 전체의 크기, 즉 원점에서 그 점까지의 거리입니다. 숫자 하나에 쓰는 기호와 구별하려고 막대를 두 줄로 씁니다. 손실 ‖ε − ε<sub>θ</sub>‖²는 "진짜 잡음 사진과 예측 잡음 사진이 얼마나 다른지"를 숫자 하나로 만든 것입니다. 픽셀이 3개뿐이라고 하고 계산해 보면:</p>
   <div class="tbl"><table>
     <tr><th></th><th>픽셀 1</th><th>픽셀 2</th><th>픽셀 3</th><th>합</th></tr>
@@ -547,6 +564,15 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
   </figure>
   <p>Julia Turc 영상은 그냥 더하기의 문제를 사진으로 보여 줍니다<span class="ts">Julia Turc <a href="https://www.youtube.com/watch?v=R0uMcXsfo2o&t=624" target="_blank" rel="noopener">10:24~12:07</a></span>. 사진에 순수한 브라운 운동 잡음을 더하면 눈으로는 완전히 지워진 것처럼 보입니다. 그런데 서로 다른 잡음(시드 20개)으로 같은 일을 한 뒤 마지막 사진들을 <b>평균 내면 원래 사람이 다시 나타납니다</b>. 단순한 브라운 운동은 <b>평균을 보존</b>하기 때문입니다. 2차원으로 보면 한 점에서 퍼진 입자 구름은 분산만 커질 뿐 중심은 영원히 출발점에 있습니다.</p>
   <p>이것이 왜 문제일까요? 생성할 때는 원점에 깃발을 꽂고 그 근처의 무작위 점, 즉 <b>N(0, I)</b>에서 출발합니다. 그러려면 훈련 경로도 데이터에서 <b>원점 쪽으로</b> 가야 하는데, 그냥 더하기의 경로는 출발점 근처만 덮습니다. 그래서 DDPM은 구름을 원점 쪽으로 <b>당기는</b> 항을 넣습니다. 위의 √(1 − β)를 곱하는 것이 그 일을 합니다(5장에서 같은 것을 미분방정식으로 다시 봅니다).</p>
+  <p class="try"><b>재생해 보기:</b> 영상의 실험을 1장의 사진으로 직접 해 봅니다. 서로 다른 잡음으로 만든 잡음 사진을 1장에서 20장까지 평균 냅니다 (보충 계산).</p>
+  <figure class="fig" id="f-avg">
+    <svg viewBox="0 0 640 220" role="img" aria-label="잡음 섞인 사진 여러 장을 평균하면, 그냥 더하기 방식은 원래 사람이 다시 보이고, 분산 보존 방식은 거의 회색이 됨"></svg>
+    <div class="ctrl">
+      <label for="am">방식</label><input type="range" id="am" min="0" max="1" step="1" value="0"><output id="am-o"></output><label for="an">평균 낸 장수</label><input type="range" id="an" min="1" max="20" step="1" value="1"><output id="an-o"></output>
+    </div>
+    <div class="read" id="avg-read"></div>
+  </figure>
+
   <aside class="wait"><b>잠깐, 영상 화면의 식에는 √가 하나 없던데요?</b> Deepia 영상 7:00과 8:50 화면에는 "q(x<sub>t</sub>|x<sub>0</sub>) = √ᾱ<sub>t</sub> x<sub>0</sub> + (1 − ᾱ<sub>t</sub>)·ε"로 잡음 계수에 √ 없이 적혀 있습니다. 같은 영상의 코드 화면(26:20)과 DDPM 논문, Welch Labs 영상의 알고리즘 화면은 모두 <b>√(1 − ᾱ<sub>t</sub>)·ε</b>입니다. 분산이 1 − ᾱ<sub>t</sub>이므로 ε에는 그 제곱근을 곱하는 것이 맞습니다. 이 노트는 √가 있는 식을 씁니다. (보충)</aside>
 
   <h3>단계마다 다른 β: 노이즈 스케줄<span class="ts">Deepia <a href="https://www.youtube.com/watch?v=EhndHhIvWWw&t=490" target="_blank" rel="noopener">8:10~9:07</a></span></h3>
@@ -794,6 +820,15 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
     <tr><td>⑤</td><td class="m">dx = f(x, t) dt + g(x, t) dW</td><td>여기에 브라운 운동(위너 과정의 작은 조각 dW)을 더함. g = 흔들림의 크기 → <b>정방향 SDE</b></td></tr>
   </table></div>
   <p>마지막 식의 첫 항 f(x, t)dt는 결정적인 움직임이라 <b>드리프트(drift)</b>, 둘째 항 g(x, t)dW는 무작위 움직임이라 <b>확산 항(diffusion term)</b>이라고 합니다. 무작위 항이 있는 미분방정식이라 <b>확률미분방정식(SDE)</b>입니다. 물리 문헌은 x와 W가 모두 t의 함수라는 표시(첨자 t)를 자주 생략합니다. 논문마다 f와 g를 다르게 고릅니다.</p>
+  <p class="try"><b>재생해 보기:</b> 위 표의 식들을 "시간(가로)에 따른 위치(세로)" 그래프로 그립니다. 식에 항이 하나씩 붙을 때 경로가 어떻게 바뀌는지 봅니다 (보충 계산).</p>
+  <figure class="fig" id="f-build">
+    <svg viewBox="0 0 640 250" role="img" aria-label="시간에 따른 위치 그래프. 일정한 속력은 직선, 속도 함수는 곡선, 무작위 흔들림을 더하면 들쭉날쭉한 경로, 드리프트 없이 잡음만이면 출발점 주변에 퍼지고, DDPM은 모든 경로가 0으로 끌려감"></svg>
+    <div class="ctrl">
+      <label for="bs">단계</label><input type="range" id="bs" min="0" max="4" step="1" value="0"><output id="bs-o"></output>
+    </div>
+    <div class="read" id="build-read"></div>
+  </figure>
+
   <p>DDPM이 고른 f와 g는 이렇습니다(화면 10:40).</p>
   <div class="eq">dx = <span class="c-red">−½ β(t) x</span> dt + <span class="c-blue">√β(t)</span> dW</div>
   <div class="tbl"><table>
@@ -831,6 +866,15 @@ h.addEventListener('focusin',()=>{if(hid)set(false);});})();
     <li>그래서 1000단계 대신 수십 단계면 되고, 영상은 약 20배 빨라진다고 말합니다. 이것이 DDIM의 바탕입니다.</li>
     <li>최근 시스템은 둘을 섞어 씁니다. 다양성이 필요하면 SDE, 속도나 제어가 중요하면 ODE를 쓰고, Stable Diffusion 3는 ODE 기반 샘플러를 주로 씁니다.</li>
   </ul>
+  <p class="try"><b>재생해 보기:</b> 1차원 데이터(봉우리 두 개)를 잡음에서 생성하는 경로 14개를 그립니다. 역방향 SDE와 ODE, 그리고 ODE를 10단계로 줄인 경우를 비교합니다 (정확한 계산으로 그린 보충 그림).</p>
+  <figure class="fig" id="f-paths">
+    <svg viewBox="0 0 640 250" role="img" aria-label="잡음에서 데이터의 두 봉우리로 가는 1차원 경로들. 역방향 SDE는 들쭉날쭉하고, ODE는 매끄러우며 10단계로도 도착"></svg>
+    <div class="ctrl">
+      <label for="qm">방식</label><input type="range" id="qm" min="0" max="2" step="1" value="0"><output id="qm-o"></output><label for="qk">진행</label><input type="range" id="qk" min="0" max="1" step="any" value="1"><output id="qk-o"></output>
+    </div>
+    <div class="read" id="paths-read"></div>
+  </figure>
+
   <div class="tbl"><table>
     <tr><th></th><th>역방향 SDE (DDPM 계열)</th><th>probability-flow ODE (DDIM 계열)</th></tr>
     <tr><td>무작위 항</td><td>있음 (매 걸음 잡음)</td><td>없음 (같은 출발 잡음이면 같은 결과)</td></tr>
@@ -1544,6 +1588,150 @@ function realfig(){
   $('real-read').innerHTML=`${nm}, 진행 ${k*10}%: 샘플끼리 다른 정도 ${f(sd,2)}`;
 }
 bind(['rm','rk'],realfig);
+
+/* ===== 추가 그림: 지형·숫자 묶음·평균·SDE (보충 계산) ===== */
+const npdf1=(x,m,v)=>Math.exp(-0.5*(x-m)**2/v)/Math.sqrt(2*Math.PI*v);
+/* ---------- 2장. 확률 지형과 나침반 ---------- */
+const LDATA=[-2.2,0.4,1.6], LS=0.15, BALL=3.4;
+function landfig(){
+  const t=+$('lt').value, ab=Math.max(1e-3,Math.cos(Math.PI*t/2)**2);
+  const p=x=>LDATA.reduce((a,m)=>a+npdf1(x,Math.sqrt(ab)*m,ab*LS*LS+1-ab)/3,0);
+  const X0=40,X1=600,Y0=220,K=150/0.95,px=x=>X0+(x+4)/8*(X1-X0),py=d=>Y0-Math.min(175,d*K);
+  let s=LN(X0,Y0,X1,Y0,'ink2',1);
+  const pts=[];for(let i=0;i<=200;i++){const x=-4+8*i/200;pts.push([px(x),py(p(x))]);}
+  s+=`<polygon points="${px(-4)},${Y0} ${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')} ${px(4)},${Y0}" style="fill:var(--green);fill-opacity:.15;stroke:var(--green);stroke-width:1.6"/>`;
+  LDATA.forEach(m=>{s+=LN(px(m),Y0,px(m),Y0-14,'blue',2.5)+DOT(px(m),Y0-14,3,'blue',1);});
+  const pb=p(BALL),h=1e-3,slope=(p(BALL+h)-p(BALL-h))/(2*h),bx=px(BALL),by=py(pb)-7;
+  s+=DOT(bx,by,7,'amber',1);
+  const L=Math.min(90,Math.abs(slope)*K*45);
+  if(L>3) s+=AR(bx-9,by,bx-9-L,by,'amber',2.2)+TX(bx-14-L,by-12,'오르막 쪽','amber','end',12);
+  else s+=TX(bx,by-18,'평평: 오를 방향 없음','red','middle',12,600);
+  s+=TX(24,26,'t = '+f(t,2)+(t<0.05?' (잡음 없음: 원래 지형)':(t>0.95?' (잡음 최대: N(0, 1))':'')),'ink','start',13,600);
+  s+=TX(24,48,'초록 = 확률 지형 pₜ(x), 파랑 막대 = 훈련 이미지, 주황 공 = 생성을 시작한 점','ink2','start',11);
+  s+=TX(bx,Y0+18,'공 위치','amber','middle',11);
+  $('f-land').querySelector('svg').innerHTML=s;
+  $('lt-o').textContent=f(t,2);
+  $('land-read').innerHTML=`공 위치의 높이 p = ${pb<1e-4?pb.toExponential(1):f(pb,4)}, 기울기 = ${Math.abs(slope)<1e-4?slope.toExponential(1):f(slope,4)} → ${L>3?'언덕이 퍼져 공까지 닿음: 오를 방향을 앎':'공 근처가 평평해서 나침반이 쓸모없음'}`;
+}
+bind(['lt'],landfig);
+
+/* ---------- 3장. 숫자 묶음 계산 (사진의 4 × 4 조각, 실제 픽셀 값) ---------- */
+const GX0=[[0.32,0.43,0.37,0.14],[0.57,0.48,0.31,0.4],[0.43,0.44,0.22,0.27],[0.49,0.52,0.33,0.29]];
+const GE=[[-0.65,-0.17,1.66,0.66],[-1.64,-0.01,-0.62,0.15],[-1.61,0.24,0.24,1.58],[0.32,0.51,-1.49,2.25]];
+const GERR=[[-0.48,0.28,-0.08,-0.22],[-0.16,-0.17,0.1,-0.03],[0.37,-0.46,0,-0.22],[0.19,-0.53,-0.09,0.05]];
+const GA=0.724,GC=0.690, mapG=(A,fn)=>A.map((r,i)=>r.map((v,j)=>fn(v,i,j)));
+const r2=v=>Math.round(v*100)/100;
+const G_ax=mapG(GX0,v=>r2(GA*v)), G_ce=mapG(GE,v=>r2(GC*v)), G_xt=mapG(G_ax,(v,i,j)=>r2(v+G_ce[i][j]));
+const G_hat=mapG(GE,(v,i,j)=>r2(v+GERR[i][j])), G_d=mapG(GE,(v,i,j)=>r2(v-G_hat[i][j])), G_sq=mapG(G_d,v=>Math.round(v*v*10000)/10000);
+function gridSVG(A,x,y,c,title,tc,dec){const C=34;let s=TX(x+2*C,y-10,title,tc||'ink','middle',12,600);
+  A.forEach((r,i)=>r.forEach((v,j)=>{s+=R(x+j*C,y+i*C,C,C,c,Math.min(0.55,0.08+Math.abs(v)*0.22),'rule',1);
+    s+=TX(x+j*C+C/2,y+i*C+21,(dec===4?f(v,3):f(v,2)),'ink','middle',10);}));
+  s+=R(x,y,C,C,null,null,'amber',2); return s;}
+function gridfig(){
+  const k=Math.round(+$('gq').value),Y=62,XA=20,XB=230,XC=440;let s='',low='';
+  const OP=(x,t)=>TX(x,Y+74,t,'ink','middle',16,600);
+  if(k===0){s+=gridSVG(GX0,XA,Y,'blue','x₀: 사진의 4 × 4 조각','blue');
+    s+=TX(XB,Y+30,'사진 한 장은 이런 숫자가','ink','start',13)+TX(XB,Y+52,'128 × 128 × 3 = 49,152개 모인 것','ink','start',13)+TX(XB,Y+86,'(밝을수록 큰 값, −1 ~ 1)','ink2','start',12)+TX(XB,Y+120,'글자 x₀ 하나 = 이 숫자 묶음 전체','blue','start',13,600);
+    low='주황 테두리 칸(왼쪽 위)을 계속 따라갑니다: x₀의 이 칸 = 0.32';}
+  if(k===1){s+=gridSVG(GX0,XA,Y,'blue','x₀','blue')+OP(XA+136+37,'× 0.724')+TX(XB+68,Y+74,'모든 칸에','ink2','middle',12)+TX(XB+68,Y+94,'같은 숫자를 곱함','ink2','middle',12)+OP(XC-37,'=')+gridSVG(G_ax,XC,Y,'blue','√ᾱ·x₀  (t = 250)','blue');
+    low='왼쪽 위 칸: 0.724 × 0.32 = '+f(G_ax[0][0],2);}
+  if(k===2){s+=gridSVG(GE,XA,Y,'amber','ε: 잡음 (칸마다 N(0, 1)에서 뽑음)','amber')+OP(XA+136+37,'× 0.690')+TX(XB+68,Y+74,'모든 칸에','ink2','middle',12)+TX(XB+68,Y+94,'같은 숫자를 곱함','ink2','middle',12)+OP(XC-37,'=')+gridSVG(G_ce,XC,Y,'amber','√(1 − ᾱ)·ε','amber');
+    low='왼쪽 위 칸: 0.690 × (−0.65) = '+f(G_ce[0][0],2);}
+  if(k===3){s+=gridSVG(G_ax,XA,Y,'blue','√ᾱ·x₀','blue')+OP(XA+136+37,'+')+gridSVG(G_ce,XB,Y,'amber','√(1 − ᾱ)·ε','amber')+OP(XB+136+37,'=')+gridSVG(G_xt,XC,Y,'violet','x₂₅₀ (신경망의 입력)','violet');
+    low='같은 자리끼리 더함. 왼쪽 위 칸: '+f(G_ax[0][0],2)+' + ('+f(G_ce[0][0],2)+') = '+f(G_xt[0][0],2);}
+  if(k===4){s+=gridSVG(GE,XA,Y,'amber','ε (정답)','amber')+OP(XA+136+37,'−')+gridSVG(G_hat,XB,Y,'violet','ε'+SB('θ')+' (신경망의 예측)','violet')+OP(XB+136+37,'=')+gridSVG(G_d,XC,Y,'red','차이 ε − ε'+SB('θ'),'red');
+    low='예측은 대체로 맞지만 칸마다 조금씩 틀림. 왼쪽 위 칸: '+f(GE[0][0],2)+' − ('+f(G_hat[0][0],2)+') = '+f(G_d[0][0],2);}
+  if(k===5){const S=G_sq.flat().reduce((a,b)=>a+b,0);s+=gridSVG(G_d,XA,Y,'red','차이','red')+OP(XA+136+37,'제곱')+gridSVG(G_sq,XB,Y,'red','차이²','red',4)+OP(XB+136+37,'모두 더함')
+    +TX(XC+20,Y+50,'‖ε − ε'+SB('θ')+'‖²','red','start',16,600)+TX(XC+20,Y+80,'= '+f(S,3),'red','start',16,600)+TX(XC+20,Y+116,'16칸으로 나누면 MSE','ink2','start',12)+TX(XC+20,Y+136,'= '+f(S/16,4),'ink2','start',12);
+    low='왼쪽 위 칸: '+f(G_d[0][0],2)+'² = '+f(G_sq[0][0],4)+'. 16칸을 모두 더한 숫자 하나가 손실';}
+  s+=TX(320,232,low,'amber','middle',12,600);
+  $('f-grid').querySelector('svg').innerHTML=s;
+  $('gq-o').textContent=k+'/5';
+  $('grid-read').innerHTML=['x₀ = 숫자 묶음','√ᾱ·x₀: 모든 칸에 0.724를 곱함','√(1 − ᾱ)·ε: 잡음의 모든 칸에 0.690을 곱함','x_t = 두 묶음을 같은 자리끼리 더함','차이 = 정답 잡음 − 예측 잡음 (칸마다)','‖차이‖² = 칸마다 제곱해 모두 더한 숫자 하나 (손실)'][k];
+}
+bind(['gq'],gridfig);
+
+/* ---------- 3장. 평균이 남는 문제: 잡음 사진 N장의 평균 ---------- */
+const EPSK=[];
+function epsK(k){if(!EPSK[k]&&PH.ready){const r=rng(100+k),a=new Float32Array(PH.x0.length);for(let i=0;i<a.length;i++)a[i]=gauss(r);EPSK[k]=a;}return EPSK[k];}
+function arrURL(fn,key){if(!PH.ready)return null;if(PH.cache[key])return PH.cache[key];const N=PH.n,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),id=x.createImageData(N,N);
+  for(let i=0;i<N*N;i++){for(let ch=0;ch<3;ch++)id.data[i*4+ch]=Math.round(255*clamp01((fn(i*3+ch)+1)/2));id.data[i*4+3]=255;}x.putImageData(id,0,0);const u=c.toDataURL('image/png');PH.cache[key]=u;return u;}
+function avgfig(){
+  const m=Math.round(+$('am').value),n=Math.round(+$('an').value),ab=0.98**300,a=m===0?1:Math.sqrt(ab),c=m===0?Math.sqrt(300*0.02):Math.sqrt(1-ab);
+  let s='';
+  if(PH.ready){for(let k=0;k<n;k++)epsK(k);}
+  const one=arrURL(i=>a*PH.x0[i]+c*epsK(0)[i],'a1_'+m);
+  const avg=arrURL(i=>{let e=0;for(let k=0;k<n;k++)e+=EPSK[k][i];return a*PH.x0[i]+c*e/n;},'an_'+m+'_'+n);
+  s+=IMG(one,30,40,150)+R(30,40,150,150,null,null,'ink2',1)+TX(105,30,'잡음 사진 1장','ink','middle',12,600);
+  s+=IMG(avg,230,40,150)+R(230,40,150,150,null,null,'ink2',1)+TX(305,30,'잡음 사진 '+n+'장의 평균','ink','middle',12,600);
+  s+=TX(205,120,'→','ink','middle',18);
+  s+=TX(410,50,m===0?'그냥 더하기 (t = 300)':'분산 보존 (t = 300)',m===0?'red':'green','start',14,600);
+  s+=TX(410,80,'원본 계수: '+f(a,3),'blue','start',13);
+  s+=TX(410,104,'잡음 크기: '+f(c,2)+' → 평균하면 '+f(c/Math.sqrt(n),2),'amber','start',13);
+  s+=TX(410,140,m===0?'잡음은 평균하면 줄지만':'원본 계수가 0.048뿐이라','ink2','start',12)+TX(410,160,m===0?'원본은 그대로 남음':'평균해도 거의 회색','ink2','start',12);
+  s+=TX(410,190,m===0?'→ 사람이 다시 보임':'→ 원본 정보가 사라짐',m===0?'red':'green','start',13,600);
+  $('f-avg').querySelector('svg').innerHTML=s;
+  $('am-o').textContent=m===0?'그냥 더하기':'분산 보존';$('an-o').textContent=n;
+  $('avg-read').innerHTML=m===0?`그냥 더하기: 잡음 ${n}장을 평균하면 잡음 크기가 ${f(c,2)} → ${f(c/Math.sqrt(n),2)}로 줄고 원본(계수 1)은 남음`:`분산 보존: 원본이 0.048배로 줄어 있어서 평균해도 원본이 거의 보이지 않음`;
+}
+bind(['am','an'],avgfig); PH.cb.push(avgfig);
+
+/* ---------- 5장. 미분방정식 쌓아 올리기: 시간에 따른 위치 ---------- */
+const BT=200;
+const BPATH=(()=>{const out={jit:[],ddpm:[],ve:[]};const fv=t=>1.2*(0.35+Math.sin(Math.PI*t)**2*0.0)+(-0.9*Math.sin(2*Math.PI*t));
+  const det=[0.2];for(let k=1;k<=BT;k++){const t=(k-1)/BT;det.push(det[k-1]+fv(t)/BT);}out.det=det;
+  for(let j=0;j<3;j++){const r=rng(50+j),a=[0.2];for(let k=1;k<=BT;k++){const t=(k-1)/BT,g=0.15+1.1*Math.sin(Math.PI*t)**2;a.push(a[k-1]+fv(t)/BT+g*Math.sqrt(1/BT)*gauss(r));}out.jit.push(a);}
+  const st=[1.6,1.6,1.6,-1.3,-1.3,-1.3],beta=4;
+  st.forEach((x0,j)=>{const r=rng(70+j),a=[x0],b=[x0];for(let k=1;k<=BT;k++){const z=gauss(r);a.push(a[k-1]-0.5*beta*a[k-1]/BT+Math.sqrt(beta/BT)*z);b.push(b[k-1]+Math.sqrt(beta/BT)*z);}out.ddpm.push(a);out.ve.push(b);});
+  return out;})();
+function buildfig(){
+  const k=Math.round(+$('bs').value),X0=70,X1=600,Y0=34,Y1=226,px=t=>X0+t*(X1-X0),py=x=>(Y0+Y1)/2-x*(Y1-Y0)/8;
+  let s=LN(X0,py(0),X1,py(0),'rule',1)+LN(X0,Y0,X0,Y1,'ink2',1)+TX(X1,246,'시간 t →','ink2','end',11)+TX(X0-8,Y0+8,'위치 x','ink2','end',11);
+  [-3,-2,-1,1,2,3].forEach(v=>{s+=TX(X0-6,py(v)+4,String(v).replace('-','−'),'ink2','end',10);});s+=LN(X0,Y1,X1,Y1,'ink2',1);
+  const PLT=(a,c,w,op,d)=>PL(a.map((x,i)=>[px(i/BT),py(Math.max(-3.9,Math.min(3.9,x)))]),c,w,op,d);
+  const L=['① dx = v·dt : 속력이 일정 → 직선','④ dx = f(x, t)·dt : 속력이 바뀜 → 곡선 (드리프트)','⑤ + g(x, t)·dW : 무작위 흔들림 추가 → 정방향 SDE','그냥 더하기 (f = 0): 출발점 주변으로 퍼지기만 함','DDPM: dx = −½β·x·dt + √β·dW → 원점(0)으로 끌려감'];
+  if(k===0) s+=PL([[px(0),py(0.2)],[px(1),py(0.2+1.2)]],'ink',2);
+  if(k===1) s+=PLT(BPATH.det,'violet',2.2);
+  if(k===2){s+=PLT(BPATH.det,'violet',1.5,0.5,'5 4');BPATH.jit.forEach(a=>{s+=PLT(a,'amber',1.3,0.9);});}
+  if(k===3) BPATH.ve.forEach((a,j)=>{s+=PLT(a,j<3?'blue':'green',1.2,0.85);});
+  if(k===4) BPATH.ddpm.forEach((a,j)=>{s+=PLT(a,j<3?'blue':'green',1.2,0.85);});
+  if(k>=3){s+=DOT(px(0),py(1.6),4,'blue',1)+DOT(px(0),py(-1.3),4,'green',1)+TX(X0,246,'파랑: 1.6에서 출발 · 초록: −1.3에서 출발','ink2','start',11);}
+  s+=TX(320,20,L[k],k>=3?(k===3?'red':'green'):'ink','middle',13,600);
+  $('f-build').querySelector('svg').innerHTML=s;
+  $('bs-o').textContent=k+1+'/5';
+  $('build-read').innerHTML=['점 하나가 일정한 속력으로 움직임','속도가 위치와 시간에 따라 바뀌는 함수 f(x, t)','같은 드리프트에 브라운 운동을 더하면 경로마다 다르게 흔들림 (g가 가운데서 큼)','드리프트 없이 잡음만: 경로들의 중심이 출발점에 남음 (3장의 평균이 남는 문제)','DDPM: −x 드리프트가 모든 경로를 0 쪽으로 당겨 출발점과 무관하게 N(0, 1)이 됨'][k];
+}
+bind(['bs'],buildfig);
+
+/* ---------- 5장. 역방향 SDE vs ODE 경로 (1차원, 정확한 계산) ---------- */
+const PM=[[-1.5,0.5],[1.5,0.5]],PS2=0.04;
+const pab=t=>Math.max(1e-4,Math.cos(Math.PI*t/2*0.985)**2);
+function x0hat1(x,ab){let W=0,S=0;PM.forEach(([m,w])=>{const v=ab*PS2+1-ab,l=w*npdf1(x,Math.sqrt(ab)*m,v);W+=l;S+=l*(m+Math.sqrt(ab)*PS2/v*(x-Math.sqrt(ab)*m));});return S/W;}
+const PPATH=(()=>{const out=[];const steps=[100,100,10];
+  for(let mode=0;mode<3;mode++){const T=steps[mode],rz=rng(500),ps=[];
+    for(let j=0;j<14;j++){const r=rng(900+j);let x=gauss(r);const a=[[1,x]];
+      for(let k=T;k>=1;k--){const t=k/T,tp=(k-1)/T,ab=pab(t),abp=pab(tp),h=x0hat1(x,ab),e=(x-Math.sqrt(ab)*h)/Math.sqrt(1-ab);
+        if(mode===0){const al=ab/abp,be=1-al,mu=(x-be/Math.sqrt(1-ab)*e)/Math.sqrt(al);x=k>1?mu+Math.sqrt(be*(1-abp)/(1-ab))*gauss(rz):mu;}
+        else x=Math.sqrt(abp)*h+Math.sqrt(1-abp)*e;
+        a.push([tp,x]);}
+      ps.push(a);}
+    out.push(ps);}
+  return out;})();
+function pathsfig(){
+  const m=Math.round(+$('qm').value),pr=+$('qk').value,X0=70,X1=560,Y0=30,Y1=230,px=t=>X0+(1-t)*(X1-X0),py=x=>(Y0+Y1)/2-x*(Y1-Y0)/6.4;
+  let s='';
+  for(let i=0;i<28;i++){const t=1-i/27,ab=pab(t);for(let j=0;j<32;j++){const x=-3.2+6.4*(j+0.5)/32,d=PM.reduce((a,[mm,w])=>a+w*npdf1(x,Math.sqrt(ab)*mm,ab*PS2+1-ab),0);
+    s+=R(px(t)-(X1-X0)/54,py(x)-(Y1-Y0)/64,(X1-X0)/27,(Y1-Y0)/32,'green',Math.min(0.5,d*0.55),null);}}
+  s+=LN(X0,Y1,X1,Y1,'ink2',1)+TX(X0,Y1+16,'잡음 (t = 1)','amber','start',11)+TX(X1,Y1+16,'데이터 (t = 0)','blue','end',11);
+  PPATH[m].forEach(a=>{const n=Math.max(1,Math.round(pr*(a.length-1)));s+=PL(a.slice(0,n+1).map(([t,x])=>[px(t),py(Math.max(-3.2,Math.min(3.2,x)))]),m===0?'amber':'violet',1.3,0.9);
+    if(m===2) a.slice(0,n+1).forEach(([t,x])=>{s+=DOT(px(t),py(x),2,'violet',0.9);});});
+  s+=TX(X1+12,py(1.5)+4,'+1.5','blue','start',11)+TX(X1+12,py(-1.5)+4,'−1.5','blue','start',11);
+  s+=TX(320,20,['역방향 SDE (DDPM, 100단계): 경로가 들쭉날쭉','probability-flow ODE (DDIM, 100단계): 매끄러운 경로','probability-flow ODE (DDIM, 10단계): 큰 걸음으로도 도착'][m],m===0?'amber':'violet','middle',13,600);
+  $('f-paths').querySelector('svg').innerHTML=s;
+  $('qm-o').textContent=['SDE 100','ODE 100','ODE 10'][m];$('qk-o').textContent=Math.round(pr*100)+'%';
+  $('paths-read').innerHTML=`초록 배경 = 시각마다의 확률 pₜ(x) (오른쪽 끝이 데이터의 두 봉우리 −1.5, +1.5). ${m===0?'SDE는 매 걸음 잡음을 넣어 흔들리지만 두 봉우리에 고르게 도착':'ODE는 무작위가 없어 같은 출발점이면 같은 경로이고, 단계를 줄여도 두 봉우리에 도착'}`;
+}
+bind(['qm','qk'],pathsfig);
 })();
 </script>
 
@@ -1735,6 +1923,41 @@ SCENES['f-real']=[
   {dur:5, set:{rk:10}, cap:'끝에는 숫자 모양이 되지만 절반 넘게 비슷한 3 모양으로 몰려, 샘플끼리 다른 정도가 0.37에서 0.22로 줄었습니다.', line:'끝: 다양성 감소'},
   {dur:3, cut:{rm:2,rk:0}, cap:'이번에는 DDIM으로 20단계만 진행합니다.', line:'DDIM 20단계'},
   {dur:6, set:{rk:10}, cap:`${bc('green','DDIM')}은 잡음을 더하지 않고 단계도 10분의 1인데, DDPM처럼 여러 숫자가 나옵니다. 학습은 그대로입니다.`, line:'DDIM → 여러 숫자, 결정적'}
+];
+
+SCENES['f-land']=[
+  {dur:6, cut:{lt:0}, cap:`잡음이 없을 때의 지형입니다. 훈련 이미지(파랑) 근처에만 뾰족한 언덕이 있고, 멀리 있는 ${bc('amber','공')} 근처는 평평해서 어느 쪽이 오르막인지 알 수 없습니다.`, line:'t = 0: 공 근처가 평평'},
+  {dur:7, set:{lt:0.6}, cap:`잡음을 더하면(t를 키우면) 언덕이 ${bc('green','넓게 퍼져')} 공이 있는 곳까지 닿습니다. 이제 오르막 방향(나침반)이 생깁니다.`, line:'t 큼: 언덕이 퍼져 방향이 생김'},
+  {dur:6, set:{lt:1}, cap:'t = 1이면 지형이 N(0, 1) 하나로 퍼집니다. 생성은 여기서 출발해, t를 줄이며 언덕을 다시 날카롭게 따라 올라갑니다.', line:'t = 1: N(0, 1)'}
+];
+SCENES['f-grid']=[
+  {dur:5.5, cut:{gq:0}, cap:`글자 x₀ 하나는 이런 ${bc('blue','숫자 묶음')} 전체입니다. 여기서는 사진의 4 × 4 조각만 봅니다.`, line:'x₀ = 숫자 묶음'},
+  {dur:5.5, cut:{gq:1}, cap:'√ᾱ·x₀는 모든 칸에 같은 숫자 0.724를 곱한 것입니다.', line:'√ᾱ·x₀'},
+  {dur:5.5, cut:{gq:2}, cap:`${bc('amber','잡음 ε')}도 같은 크기의 숫자 묶음이고, 모든 칸에 0.690을 곱합니다.`, line:'√(1 − ᾱ)·ε'},
+  {dur:6, cut:{gq:3}, cap:'두 묶음을 같은 자리끼리 더하면 x<sub>t</sub>입니다. 신경망이 받는 입력이 이것입니다.', line:'x_t = √ᾱ·x₀ + √(1 − ᾱ)·ε'},
+  {dur:6, cut:{gq:4}, cap:`신경망이 x<sub>t</sub>를 보고 잡음을 예측하면, 칸마다 ${bc('red','정답과의 차이')}가 생깁니다.`, line:'차이 = ε − ε_θ'},
+  {dur:6.5, cut:{gq:5}, cap:'차이를 칸마다 제곱해 모두 더하면 숫자 하나, ‖ε − ε<sub>θ</sub>‖²가 됩니다. 이것이 손실이고, 칸 수로 나누면 MSE입니다.', line:'‖ε − ε_θ‖² = 칸마다 제곱의 합'}
+];
+SCENES['f-avg']=[
+  {dur:5, cut:{am:0,an:1}, cap:'그냥 더하기로 잡음을 크게 섞은 사진 1장입니다. 사람이 완전히 지워진 것처럼 보입니다.', line:'잡음 사진 1장'},
+  {dur:7, set:{an:20}, cap:`서로 다른 잡음으로 만든 20장을 평균하면 ${bc('red','사람이 다시 보입니다')}. 잡음은 평균하면 줄지만, 원본(계수 1)은 그대로 남아 있었기 때문입니다.`, line:'20장 평균: 원본이 남아 있음'},
+  {dur:3, cut:{am:1,an:1}, cap:'이번에는 분산 보존 방식입니다.', line:'분산 보존'},
+  {dur:7, set:{an:20}, cap:`20장을 평균해도 ${bc('green','거의 회색')}입니다. 원본을 0.048배로 줄였기 때문입니다. 출발점과 무관하게 N(0, 1)로 가는 것, 생성의 출발점과 맞춘 것입니다.`, line:'20장 평균: 원본이 사라짐'}
+];
+SCENES['f-build']=[
+  {dur:4.5, cut:{bs:0}, cap:'① 일정한 속력: 시간이 지나면 위치가 일정하게 늘어 직선이 됩니다.', line:'dx = v·dt'},
+  {dur:5, cut:{bs:1}, cap:`④ 속도가 위치와 시간에 따라 바뀌면 곡선이 됩니다. 이 결정적인 움직임이 ${bc('violet','드리프트')}입니다.`, line:'dx = f(x, t)·dt'},
+  {dur:5.5, cut:{bs:2}, cap:`⑤ 같은 드리프트에 ${bc('amber','브라운 운동')}을 더하면 경로마다 다르게 흔들립니다. 흔들림 크기 g가 가운데서 크게 했습니다. 이것이 정방향 SDE입니다.`, line:'dx = f·dt + g·dW'},
+  {dur:6, cut:{bs:3}, cap:`드리프트 없이 잡음만 더하면 경로들의 중심이 ${bc('red','출발점에 남습니다')}. 3장의 "평균이 남는 문제"입니다.`, line:'f = 0: 출발점 주변으로만 퍼짐'},
+  {dur:6.5, cut:{bs:4}, cap:`DDPM은 드리프트 −½β·x로 모든 경로를 ${bc('green','0 쪽으로 당깁니다')}. 출발점이 1.6이든 −1.3이든 결국 N(0, 1) 근처로 섞입니다.`, line:'dx = −½β·x·dt + √β·dW'}
+];
+SCENES['f-paths']=[
+  {dur:4, cut:{qm:0,qk:0}, cap:'잡음 N(0, 1)에서 출발한 점 14개를 데이터(두 봉우리 −1.5, +1.5)로 되돌립니다.', line:'출발: 잡음'},
+  {dur:6.5, set:{qk:1}, cap:`${bc('amber','역방향 SDE')}(DDPM)는 매 걸음 잡음을 넣어 경로가 들쭉날쭉하지만, 두 봉우리에 고르게 도착합니다.`, line:'역방향 SDE: 들쭉날쭉'},
+  {dur:3, cut:{qm:1,qk:0}, cap:'같은 출발점에서 probability-flow ODE(DDIM)로 갑니다.', line:'ODE'},
+  {dur:6, set:{qk:1}, cap:`${bc('violet','ODE')}는 무작위가 없어 경로가 매끄럽습니다. 도착 분포는 SDE와 같습니다.`, line:'ODE: 매끄러움'},
+  {dur:3, cut:{qm:2,qk:0}, cap:'매끄러우니 큰 걸음으로도 될까요? 10단계만 써 봅니다.', line:'ODE 10단계'},
+  {dur:6, set:{qk:1}, cap:'10단계(점 10개)만으로도 두 봉우리에 도착합니다. ODE 샘플러가 빠른 이유입니다.', line:'10단계로도 도착 → 빠름'}
 ];
 
 initScenes();
