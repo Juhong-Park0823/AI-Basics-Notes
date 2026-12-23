@@ -13,7 +13,8 @@
 | `ai-stage4.html` | 4차. 오토인코더와 U-Net (개요, 1~5장, 용어·기호) |
 | `ai-stage5.html` | 5차. VAE와 GAN (개요, 1~5장, 용어·기호) |
 | `ai-stage6.html` | 6차. Transformer와 ViT (개요, 1~6장, 용어·기호) |
-| `ai-stage7.html` | 7차. 디퓨전 (개요, 1~7장, 용어·기호) |
+| `ai-stage7.html` | 7차. 디퓨전 (개요, 0~7장, 용어·기호) |
+| `ai-stage8.html` | 8차. DiT와 MMDiT (개요, 0~7장, 용어·기호) |
 
 모든 페이지 위쪽의 차수 메뉴로 다른 차수와 미적분 노트로 이동할 수 있습니다. 각 페이지는 한 파일 안에 CSS와 JS가 모두 들어 있습니다.
 
@@ -28,12 +29,19 @@
 - 색 뜻(5차): 파랑 = 입력·진짜 데이터·복원, 보라 = 인코더·디코더·생성자·학습 중인 분포, 초록 = 잠재 공간·μ와 σ·판별자, 주황 = 무작위로 뽑는 값·확률, 빨강 = 손실·문제점.
 - 색 뜻(6차): 파랑 = 토큰·임베딩(데이터), 보라 = 가중치 행렬 W, 주황 = 쿼리·키·어텐션 점수, 초록 = 값·업데이트·확률, 빨강 = 마스킹·문제점.
 - 색 뜻(7차): 파랑 = 깨끗한 이미지 x₀·데이터, 주황 = 더하는 잡음 ε·무작위 값, 보라 = 신경망·예측값, 초록 = 시간 단계 t·잡음 스케줄·조건, 빨강 = 손실·문제점.
+- 색 뜻(8차): 파랑 = 이미지·이미지 토큰(패치), 주황 = 텍스트·텍스트 토큰, 초록 = 시간·클래스 같은 조건과 γ·β·α, 보라 = 학습하는 층·가중치, 빨강 = 계산 비용·문제점.
 - 글꼴: 본문 Pretendard, 수식 STIX Two Text.
 
 ## 이미지 출처
 
-- 6·7차의 사진: NASA 우주비행사 사진(퍼블릭 도메인), scikit-image 라이브러리 내장본. 잡음은 노트의 식으로 직접 계산.
+- 6·7·8차의 사진: NASA 우주비행사 사진(퍼블릭 도메인), scikit-image 라이브러리 내장본. 잡음은 노트의 식으로 직접 계산.
 - 7차 5장 실험: scikit-learn 내장 손글씨 숫자(UCI, CC BY 4.0)로 직접 학습한 작은 DDPM의 생성 결과. 코드는 `src/stage7/ddpm_digits.py`.
+
+## 8차 원문 자료
+
+- 영상: Julia Turc, Diffusion Transformers (ViT, DiT, MMDiT)
+- 논문: Peebles, Xie, Scalable Diffusion Models with Transformers (arXiv 2212.09748)
+- 논문: Esser 외, Scaling Rectified Flow Transformers for High-Resolution Image Synthesis (arXiv 2403.03206)
 
 ## 미분
 
